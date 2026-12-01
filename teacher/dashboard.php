@@ -56,98 +56,52 @@ $exam_query = mysqli_query($conn, "
 
 $exam_data = mysqli_fetch_assoc($exam_query);
 $total_exams = $exam_data['total'] ?? 0;
+$page_title = "AcademyHub - Teacher Dashboard";
+$topbar_title = "Teacher Dashboard";
+$topbar_subtitle = "Overview of your assigned classes, students, and exams";
+$base_path = "../";
+$active_nav = "dashboard";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>AcademyHub - Teacher Dashboard</title>
-
-    <link rel="stylesheet" href="../assets/css/dashboard.css">
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-
-<body>
-
-<div class="dashboard-container">
-
-    <!-- Sidebar -->
-    <aside class="sidebar">
-
-        <h2>AcademyHub</h2>
-
-        <ul>
-            <li>
-                <a href="dashboard.php" class="active">Dashboard</a>
-            </li>
-
-            <li>
-                <a href="classes.php">My Classes</a>
-            </li>
-
-            <li>
-                <a href="students.php">My Students</a>
-            </li>
-
-            <li>
-                <a href="attendance.php">Attendance</a>
-            </li>
-
-            <li>
-                <a href="exams.php">Exams & Results</a>
-            </li>
-
-            <li>
-                <a href="announcements.php">Announcements</a>
-            </li>
-
-            <li>
-                <a href="../change_password.php">Change Password</a>
-            </li>
-
-            <li>
-                <form action="../logout.php" method="POST" class="logout-form">
-                    <?php echo csrf_input(); ?>
-                    <button type="submit" class="logout-link">Logout</button>
-                </form>
-            </li>
-        </ul>
-
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main-content">
-
-        <div class="topbar">
-            <h2>Teacher Dashboard</h2>
-            <span>Welcome, <?php echo $name; ?></span>
-        </div>
-
         <div class="dashboard-cards">
-
             <div class="dashboard-card">
                 <h3>My Classes</h3>
                 <p><?php echo $total_classes; ?></p>
             </div>
 
-            <div class="dashboard-card">
+            <div class="dashboard-card card-sky">
                 <h3>My Students</h3>
                 <p><?php echo $total_students; ?></p>
             </div>
 
-            <div class="dashboard-card">
+            <div class="dashboard-card card-emerald">
                 <h3>My Exams</h3>
                 <p><?php echo $total_exams; ?></p>
             </div>
-
         </div>
 
-    </main>
+        <section>
+            <h2 class="section-heading">Quick Links</h2>
+            <div class="quick-actions-grid">
+                <a href="classes.php" class="quick-action-tile">
+                    <strong>My Classes</strong>
+                    <span>View your assigned batches</span>
+                </a>
+                <a href="students.php" class="quick-action-tile">
+                    <strong>My Students</strong>
+                    <span>View students in your classes</span>
+                </a>
+                <a href="attendance.php" class="quick-action-tile">
+                    <strong>Attendance</strong>
+                    <span>Inspect class attendance history</span>
+                </a>
+                <a href="exams.php" class="quick-action-tile">
+                    <strong>Exams &amp; Results</strong>
+                    <span>Review class exam scores</span>
+                </a>
+            </div>
+        </section>
 
-</div>
-
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

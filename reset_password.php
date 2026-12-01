@@ -154,80 +154,81 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>AcademyHub - Reset Password</title>
-
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
 <body>
 
-    <h2>Reset Password</h2>
+    <div class="auth-shell">
+        <div class="auth-brand">
+            <div class="auth-logo">A</div>
+            <div>
+                <h1>AcademyHub</h1>
+                <p>Account Recovery</p>
+            </div>
+        </div>
 
-    <?php if (!empty($message)) { ?>
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2>Reset Password</h2>
+                <p>Create a strong new password of at least 8 characters.</p>
+            </div>
 
-        <p style="color: <?php echo $success ? 'green' : 'red'; ?>; margin-bottom: 15px;">
-            <?php echo htmlspecialchars($message); ?>
-        </p>
+            <?php if (!empty($message)) { ?>
+                <div class="auth-alert <?php echo $success ? 'auth-alert-success' : 'auth-alert-error'; ?>">
+                    <?php echo htmlspecialchars($message); ?>
+                </div>
+            <?php } ?>
 
-    <?php } ?>
+            <?php if ($success) { ?>
+                <a href="login.php" class="back-login-btn">Back to Login</a>
+            <?php } elseif ($valid_token) { ?>
+                <form method="POST" action="" class="auth-form">
+                    <?php echo csrf_input(); ?>
 
-    <?php if ($success) { ?>
+                    <input
+                        type="hidden"
+                        name="token"
+                        value="<?php echo htmlspecialchars($token); ?>"
+                    >
 
-        <a href="login.php" class="back-login-btn">
-    Back to Login
-</a>
+                    <div class="form-group">
+                        <label for="password">New Password:</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter new password"
+                            minlength="8"
+                            required
+                        >
+                    </div>
 
-    <?php } elseif ($valid_token) { ?>
+                    <div class="form-group">
+                        <label for="confirm_password">Confirm Password:</label>
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Confirm new password"
+                            minlength="8"
+                            required
+                        >
+                    </div>
 
-        <form method="POST" action="">
-            <?php echo csrf_input(); ?>
-
-            <input
-                type="hidden"
-                name="token"
-                value="<?php echo htmlspecialchars($token); ?>"
-            >
-
-            <label>New Password:</label>
-
-            <input
-                type="password"
-                name="password"
-                placeholder="Enter new password"
-                minlength="8"
-                required
-            >
-
-            <br><br>
-
-            <label>Confirm Password:</label>
-
-            <input
-                type="password"
-                name="confirm_password"
-                placeholder="Confirm new password"
-                minlength="8"
-                required
-            >
-
-            <br><br>
-
-            <button type="submit">
-                Reset Password
-            </button>
-
-        </form>
-
-    <?php } else { ?>
-
-        <?php if (empty($message)) { ?>
-            <p style="color: red;">Invalid or expired password reset link.</p>
-        <?php } ?>
-
-        <a href="forgot_password.php">Request a New Reset Link</a>
-
-    <?php } ?>
+                    <button type="submit" class="auth-submit">
+                        Reset Password
+                    </button>
+                </form>
+            <?php } else { ?>
+                <?php if (empty($message)) { ?>
+                    <div class="auth-alert auth-alert-error">Invalid or expired password reset link.</div>
+                <?php } ?>
+                <a href="forgot_password.php" class="back-login-btn">Request a New Reset Link</a>
+            <?php } ?>
+        </div>
+    </div>
 
 </body>
 </html>

@@ -47,110 +47,69 @@ $report_query = mysqli_query($conn, "
     ORDER BY users.name ASC
 ");
 
+$page_title = "AcademyHub - Fee Report";
+$topbar_title = "Fee Management Report";
+$topbar_subtitle = "Financial breakdown by payment status and student";
+$base_path = "../";
+$active_nav = "fees_report";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fee Report - AcademyHub</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
+    <div class="dashboard-cards">
+        <div class="dashboard-card">
+            <h3>Total Records</h3>
+            <p><?php echo (int) $summary['total_records']; ?></p>
+        </div>
+        <div class="dashboard-card">
+            <h3>Total Fee</h3>
+            <p><?php echo number_format($summary['total_fee'], 2); ?></p>
+        </div>
+        <div class="dashboard-card card-emerald">
+            <h3>Total Paid</h3>
+            <p><?php echo number_format($summary['total_paid'], 2); ?></p>
+        </div>
+        <div class="dashboard-card card-rose">
+            <h3>Total Remaining</h3>
+            <p><?php echo number_format($summary['total_remaining'], 2); ?></p>
+        </div>
+    </div>
 
     <div class="student-container">
-
-        <h2>Fee Management Report</h2>
-
-        <h3>Total Fee Summary</h3>
-
-        <div class="table-wrapper">
-
-            <table class="student-table">
-
-                <thead>
-                    <tr>
-                        <th>Total Records</th>
-                        <th>Total Fee</th>
-                        <th>Total Paid</th>
-                        <th>Total Remaining</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr>
-                        <td><?php echo $summary['total_records']; ?></td>
-
-                        <td>
-                            <?php echo number_format($summary['total_fee'], 2); ?>
-                        </td>
-
-                        <td>
-                            <?php echo number_format($summary['total_paid'], 2); ?>
-                        </td>
-
-                        <td>
-                            <?php echo number_format($summary['total_remaining'], 2); ?>
-                        </td>
-                    </tr>
-                </tbody>
-
-            </table>
-
+        <div class="page-actions">
+            <h2 style="margin: 0;">Payment Status Summary</h2>
+            <a href="view.php" class="back-button">Back to Fee Management</a>
         </div>
 
-        <h3>Payment Status Summary</h3>
-
         <div class="table-wrapper">
-
             <table class="student-table">
-
                 <thead>
                     <tr>
                         <th>Payment Status</th>
                         <th>Total Records</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
                     <?php if (mysqli_num_rows($status_query) > 0) { ?>
-
                         <?php while ($status = mysqli_fetch_assoc($status_query)) { ?>
-
                             <tr>
-                                <td>
-                                    <?php echo htmlspecialchars($status['status']); ?>
-                                </td>
-
-                                <td>
-                                    <?php echo $status['total']; ?>
-                                </td>
+                                <td><?php echo htmlspecialchars($status['status']); ?></td>
+                                <td><?php echo $status['total']; ?></td>
                             </tr>
-
                         <?php } ?>
-
                     <?php } else { ?>
-
                         <tr>
                             <td colspan="2">No fee records found.</td>
                         </tr>
-
                     <?php } ?>
-
                 </tbody>
-
             </table>
-
         </div>
 
         <h3>Student-wise Fee Report</h3>
 
         <div class="table-wrapper">
-
             <table class="student-table">
-
                 <thead>
                     <tr>
                         <th>Student Code</th>
@@ -161,62 +120,26 @@ $report_query = mysqli_query($conn, "
                         <th>Remaining</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
                     <?php if (mysqli_num_rows($report_query) > 0) { ?>
-
                         <?php while ($report = mysqli_fetch_assoc($report_query)) { ?>
-
                             <tr>
-
-                                <td>
-                                    <?php echo htmlspecialchars($report['student_code']); ?>
-                                </td>
-
-                                <td>
-                                    <?php echo htmlspecialchars($report['name']); ?>
-                                </td>
-
-                                <td>
-                                    <?php echo $report['total_records']; ?>
-                                </td>
-
-                                <td>
-                                    <?php echo number_format($report['total_fee'], 2); ?>
-                                </td>
-
-                                <td>
-                                    <?php echo number_format($report['total_paid'], 2); ?>
-                                </td>
-
-                                <td>
-                                    <?php echo number_format($report['total_remaining'], 2); ?>
-                                </td>
-
+                                <td><?php echo htmlspecialchars($report['student_code']); ?></td>
+                                <td><?php echo htmlspecialchars($report['name']); ?></td>
+                                <td><?php echo $report['total_records']; ?></td>
+                                <td><?php echo number_format($report['total_fee'], 2); ?></td>
+                                <td><?php echo number_format($report['total_paid'], 2); ?></td>
+                                <td><?php echo number_format($report['total_remaining'], 2); ?></td>
                             </tr>
-
                         <?php } ?>
-
                     <?php } else { ?>
-
                         <tr>
                             <td colspan="6">No fee records found.</td>
                         </tr>
-
                     <?php } ?>
-
                 </tbody>
-
             </table>
-
         </div>
-
-        <br>
-
-        <a href="view.php" class="back-button">Back to Fee Management</a>
-
     </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

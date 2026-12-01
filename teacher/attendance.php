@@ -49,70 +49,23 @@ mysqli_stmt_bind_param($attendance_query, "i", $teacher_id);
 mysqli_stmt_execute($attendance_query);
 
 $attendance_records = mysqli_stmt_get_result($attendance_query);
+$page_title = "AcademyHub - Class Attendance";
+$topbar_title = "Attendance Records";
+$topbar_subtitle = "Attendance records for your assigned classes";
+$base_path = "../";
+$active_nav = "attendance";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <div class="student-container">
+            <div class="page-actions">
+                <h2 style="margin: 0;">My Students' Attendance</h2>
+                <a href="dashboard.php" class="back-button">Back to Dashboard</a>
+            </div>
 
-    <title>Attendance - AcademyHub</title>
-
-    <link rel="stylesheet" href="../assets/css/dashboard.css">
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-
-<body>
-
-<div class="dashboard-container">
-
-    <!-- Sidebar -->
-    <aside class="sidebar">
-
-        <h2>AcademyHub</h2>
-
-        <ul>
-            <li><a href="dashboard.php">Dashboard</a></li>
-
-            <li><a href="classes.php">My Classes</a></li>
-
-            <li><a href="students.php">My Students</a></li>
-
-            <li><a href="attendance.php" class="active">Attendance</a></li>
-
-            <li><a href="exams.php">Exams & Results</a></li>
-
-            <li><a href="announcements.php">Announcements</a></li>
-
-            <li><a href="../change_password.php">Change Password</a></li>
-
-            <li>
-                <form action="../logout.php" method="POST" class="logout-form">
-                    <?php echo csrf_input(); ?>
-                    <button type="submit" class="logout-link">Logout</button>
-                </form>
-            </li>
-        </ul>
-
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main-content">
-
-        <div class="topbar">
-            <h2>Attendance Records</h2>
-            <span>Welcome, <?php echo $name; ?></span>
-        </div>
-
-        <div class="dashboard-card">
-
-            <h3>My Students' Attendance</h3>
-
-            <div class="table-container">
-
-                <table>
-
+            <div class="table-wrapper">
+                <table class="student-table">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -124,64 +77,28 @@ $attendance_records = mysqli_stmt_get_result($attendance_query);
                             <th>Remarks</th>
                         </tr>
                     </thead>
-
                     <tbody>
-
                         <?php if (mysqli_num_rows($attendance_records) > 0): ?>
-
                             <?php $count = 1; ?>
-
                             <?php while ($record = mysqli_fetch_assoc($attendance_records)): ?>
-
                                 <tr>
                                     <td><?php echo $count++; ?></td>
-
-                                    <td>
-                                        <?php echo htmlspecialchars($record['student_code']); ?>
-                                    </td>
-
-                                    <td>
-                                        <?php echo htmlspecialchars($record['name']); ?>
-                                    </td>
-
-                                    <td>
-                                        <?php echo htmlspecialchars($record['class_name']); ?>
-                                    </td>
-
-                                    <td>
-                                        <?php echo htmlspecialchars($record['attendance_date']); ?>
-                                    </td>
-
-                                    <td>
-                                        <?php echo htmlspecialchars($record['status']); ?>
-                                    </td>
-
-                                    <td>
-                                        <?php echo htmlspecialchars($record['remarks'] ?? 'N/A'); ?>
-                                    </td>
+                                    <td><?php echo htmlspecialchars($record['student_code']); ?></td>
+                                    <td><?php echo htmlspecialchars($record['name']); ?></td>
+                                    <td><?php echo htmlspecialchars($record['class_name']); ?></td>
+                                    <td><?php echo htmlspecialchars($record['attendance_date']); ?></td>
+                                    <td><?php echo htmlspecialchars($record['status']); ?></td>
+                                    <td><?php echo htmlspecialchars($record['remarks'] ?? 'N/A'); ?></td>
                                 </tr>
-
                             <?php endwhile; ?>
-
                         <?php else: ?>
-
                             <tr>
                                 <td colspan="7">No attendance records found.</td>
                             </tr>
-
                         <?php endif; ?>
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </div>
 
-    </main>
-
-</div>
-
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

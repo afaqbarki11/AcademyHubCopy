@@ -67,47 +67,33 @@ if (!$attendance) {
     header("Location: view.php");
     exit();
 }
+$page_title = "AcademyHub - Edit Attendance";
+$topbar_title = "Edit Attendance";
+$topbar_subtitle = "Update student attendance status and remarks";
+$base_path = "../";
+$active_nav = "attendance_view";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Attendance</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
 <div class="student-container">
-
     <h2 class="form-title">Edit Attendance</h2>
 
     <form method="POST" class="student-form">
-       <?php echo csrf_input(); ?>
-
-        <input type="hidden" name="id"
-               value="<?php echo $attendance['id']; ?>">
+        <?php echo csrf_input(); ?>
+        <input type="hidden" name="id" value="<?php echo $attendance['id']; ?>">
 
         <label>Student Name</label>
-        <input type="text"
-               value="<?php echo htmlspecialchars($attendance['name']); ?>"
-               readonly>
+        <input type="text" value="<?php echo htmlspecialchars($attendance['name']); ?>" readonly>
 
         <label>Student Code</label>
-        <input type="text"
-               value="<?php echo htmlspecialchars($attendance['student_code']); ?>"
-               readonly>
+        <input type="text" value="<?php echo htmlspecialchars($attendance['student_code']); ?>" readonly>
 
         <label>Class</label>
-        <input type="text"
-               value="<?php echo htmlspecialchars($attendance['class_name']); ?>"
-               readonly>
+        <input type="text" value="<?php echo htmlspecialchars($attendance['class_name']); ?>" readonly>
 
         <label>Attendance Date</label>
-        <input type="date"
-               value="<?php echo htmlspecialchars($attendance['attendance_date']); ?>"
-               readonly>
+        <input type="date" value="<?php echo htmlspecialchars($attendance['attendance_date']); ?>" readonly>
 
         <label>Attendance Status</label>
         <select name="status" required>
@@ -119,13 +105,11 @@ if (!$attendance) {
         <label>Remarks</label>
         <textarea name="remarks"><?php echo htmlspecialchars($attendance['remarks'] ?? ''); ?></textarea>
 
-        <button type="submit" class="add-button">Update Attendance</button>
-
-        <a href="view.php" class="cancel-button">Cancel</a>
-
+        <div class="form-actions">
+            <button type="submit" class="add-button">Update Attendance</button>
+            <a href="view.php" class="cancel-button">Cancel</a>
+        </div>
     </form>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

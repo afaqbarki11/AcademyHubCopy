@@ -51,57 +51,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header("Location: view_results.php?deleted=1");
     exit();
 }
+$page_title = "AcademyHub - Delete Result";
+$topbar_title = "Delete Result";
+$topbar_subtitle = "Confirm removing student exam result";
+$base_path = "../";
+$active_nav = "results_view";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delete Result</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
 <div class="student-container">
-
     <h2 class="form-title">Delete Result</h2>
 
-    <p>
-        Are you sure you want to delete this result?
-    </p>
+    <p>Are you sure you want to delete this result?</p>
+    <p><strong>Student Name:</strong> <?php echo htmlspecialchars($result_data['name']); ?></p>
+    <p><strong>Exam:</strong> <?php echo htmlspecialchars($result_data['exam_name']); ?></p>
 
-    <br>
-
-    <p>
-        <strong>Student Name:</strong>
-        <?php echo htmlspecialchars($result_data['name']); ?>
-    </p>
-
-    <p>
-        <strong>Exam:</strong>
-        <?php echo htmlspecialchars($result_data['exam_name']); ?>
-    </p>
-
-    <br>
-
-    <form method="POST">
+    <form method="POST" class="form-actions">
         <?php echo csrf_input(); ?>
-
-        <input type="hidden" name="result_id"
-               value="<?php echo $result_id; ?>">
-
-        <button type="submit" class="confirm-delete-button">
-            Confirm Delete
-        </button>
-
-        <a href="view_results.php" class="cancel-button">
-            Cancel
-        </a>
-
+        <input type="hidden" name="result_id" value="<?php echo $result_id; ?>">
+        <button type="submit" class="confirm-delete-button">Confirm Delete</button>
+        <a href="view_results.php" class="cancel-button">Cancel</a>
     </form>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

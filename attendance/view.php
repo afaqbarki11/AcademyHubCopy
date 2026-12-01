@@ -30,21 +30,24 @@ if (!$attendance_query) {
     $attendance_error = true;
     error_log("Attendance records query failed: " . mysqli_error($conn));
 }
+$page_title = "AcademyHub - Attendance Records";
+$topbar_title = "Attendance Records";
+$topbar_subtitle = "Review and edit marked student attendance";
+$base_path = "../";
+$active_nav = "attendance_view";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Attendance Records</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
 <div class="student-container">
-
-    <h2 class="form-title">Attendance Records</h2>
+    <div class="page-actions">
+        <h2 style="margin: 0;">Attendance Records</h2>
+        <div class="page-actions-group">
+            <a href="mark.php" class="add-button">+ Mark Attendance</a>
+            <a href="report.php" class="back-button">View Report</a>
+            <a href="../admin/dashboard.php" class="back-button">Back to Dashboard</a>
+        </div>
+    </div>
 
     <div class="table-wrapper">
         <table class="student-table">
@@ -60,10 +63,8 @@ if (!$attendance_query) {
                     <th>Action</th>
                 </tr>
             </thead>
-
             <tbody>
                 <?php if (!$attendance_error && mysqli_num_rows($attendance_query) > 0): ?>
-
                     <?php while ($row = mysqli_fetch_assoc($attendance_query)): ?>
                         <tr>
                             <td><?php echo $row['id']; ?></td>
@@ -78,25 +79,16 @@ if (!$attendance_query) {
                             </td>
                         </tr>
                     <?php endwhile; ?>
-
                 <?php else: ?>
-
                     <tr>
                         <td colspan="8">
                             <?php echo $attendance_error ? 'Attendance records are temporarily unavailable.' : 'No attendance records found.'; ?>
                         </td>
                     </tr>
-
                 <?php endif; ?>
             </tbody>
         </table>
     </div>
-
-    <br>
-
-    <a href="../admin/dashboard.php" class="back-button">Back to Dashboard</a>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

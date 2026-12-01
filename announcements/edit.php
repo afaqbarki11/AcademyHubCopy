@@ -84,106 +84,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 }
+$page_title = "AcademyHub - Edit Announcement";
+$topbar_title = "Edit Announcement";
+$topbar_subtitle = "Update announcement details and audience";
+$base_path = "../";
+$active_nav = "announcements";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Announcement</title>
-
-    <link rel="stylesheet" href="../assets/css/student.css">
-
-    <style>
-        .student-form {
-            display: block;
-        }
-
-        .student-form label {
-            display: block;
-            margin: 12px 0 6px;
-        }
-
-        .student-form input,
-        .student-form select,
-        .student-form textarea {
-            width: 100%;
-            display: block;
-            margin-bottom: 15px;
-        }
-    </style>
-</head>
-<body>
-
 <div class="student-container">
-
     <h2 class="form-title">Edit Announcement</h2>
 
     <?php if ($error_message !== ""): ?>
-        <p class="error-message">
-            <?php echo htmlspecialchars($error_message); ?>
-        </p>
+        <div class="error-message"><?php echo htmlspecialchars($error_message); ?></div>
     <?php endif; ?>
 
     <form method="POST" class="student-form">
         <?php echo csrf_input(); ?>
-
-        <input
-            type="hidden"
-            name="announcement_id"
-            value="<?php echo $announcement_id; ?>"
-        >
+        <input type="hidden" name="announcement_id" value="<?php echo $announcement_id; ?>">
 
         <label>Announcement Title</label>
-
-        <input
-            type="text"
-            name="title"
-            maxlength="150"
-            value="<?php echo htmlspecialchars($title); ?>"
-            required
-        >
+        <input type="text" name="title" maxlength="150" value="<?php echo htmlspecialchars($title); ?>" required>
 
         <label>Announcement Message</label>
-
-        <textarea
-            name="message"
-            rows="6"
-            required
-        ><?php echo htmlspecialchars($message); ?></textarea>
+        <textarea name="message" rows="6" required><?php echo htmlspecialchars($message); ?></textarea>
 
         <label>Target Audience</label>
-
         <select name="target_role" required>
-
-            <option value="all" <?php echo $target_role === 'all' ? 'selected' : ''; ?>>
-                Everyone
-            </option>
-
-            <option value="teacher" <?php echo $target_role === 'teacher' ? 'selected' : ''; ?>>
-                Teachers
-            </option>
-
-            <option value="student" <?php echo $target_role === 'student' ? 'selected' : ''; ?>>
-                Students
-            </option>
-
+            <option value="all" <?php echo $target_role === 'all' ? 'selected' : ''; ?>>Everyone</option>
+            <option value="teacher" <?php echo $target_role === 'teacher' ? 'selected' : ''; ?>>Teachers</option>
+            <option value="student" <?php echo $target_role === 'student' ? 'selected' : ''; ?>>Students</option>
         </select>
 
-        <button type="submit" class="add-button">
-            Update Announcement
-        </button>
-
+        <div class="form-actions">
+            <button type="submit" class="add-button">Update Announcement</button>
+            <a href="view.php" class="cancel-button">Cancel</a>
+        </div>
     </form>
-
-    <br>
-
-    <a href="view.php" class="back-button">
-        Cancel
-    </a>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

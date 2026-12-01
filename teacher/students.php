@@ -48,84 +48,23 @@ mysqli_stmt_bind_param($student_query, "i", $teacher_id);
 mysqli_stmt_execute($student_query);
 
 $students = mysqli_stmt_get_result($student_query);
+$page_title = "AcademyHub - My Students";
+$topbar_title = "My Students";
+$topbar_subtitle = "Active students enrolled in your assigned classes";
+$base_path = "../";
+$active_nav = "students";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <div class="student-container">
+            <div class="page-actions">
+                <h2 style="margin: 0;">Students in My Classes</h2>
+                <a href="dashboard.php" class="back-button">Back to Dashboard</a>
+            </div>
 
-    <title>My Students - AcademyHub</title>
-
-    <link rel="stylesheet" href="../assets/css/dashboard.css">
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-
-<body>
-
-<div class="dashboard-container">
-
-    <!-- Sidebar -->
-    <aside class="sidebar">
-
-        <h2>AcademyHub</h2>
-
-        <ul>
-            <li>
-                <a href="dashboard.php">Dashboard</a>
-            </li>
-
-            <li>
-                <a href="classes.php">My Classes</a>
-            </li>
-
-            <li>
-                <a href="students.php" class="active">My Students</a>
-            </li>
-
-            <li>
-                <a href="attendance.php">Attendance</a>
-            </li>
-
-            <li>
-                <a href="exams.php">Exams & Results</a>
-            </li>
-
-            <li>
-                <a href="announcements.php">Announcements</a>
-            </li>
-
-            <li>
-                <a href="../change_password.php">Change Password</a>
-            </li>
-
-            <li>
-                <form action="../logout.php" method="POST" class="logout-form">
-                    <?php echo csrf_input(); ?>
-                    <button type="submit" class="logout-link">Logout</button>
-                </form>
-            </li>
-        </ul>
-
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main-content">
-
-        <div class="topbar">
-            <h2>My Students</h2>
-            <span>Welcome, <?php echo $name; ?></span>
-        </div>
-
-        <div class="dashboard-card">
-
-            <h3>Students in My Classes</h3>
-
-            <div class="table-container">
-
-                <table>
-
+            <div class="table-wrapper">
+                <table class="student-table">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -135,56 +74,26 @@ $students = mysqli_stmt_get_result($student_query);
                             <th>Class</th>
                         </tr>
                     </thead>
-
                     <tbody>
-
                         <?php if (mysqli_num_rows($students) > 0): ?>
-
                             <?php $count = 1; ?>
-
                             <?php while ($student = mysqli_fetch_assoc($students)): ?>
-
                                 <tr>
                                     <td><?php echo $count++; ?></td>
-
-                                    <td>
-                                        <?php echo htmlspecialchars($student['student_code']); ?>
-                                    </td>
-
-                                    <td>
-                                        <?php echo htmlspecialchars($student['name']); ?>
-                                    </td>
-
-                                    <td>
-                                        <?php echo htmlspecialchars($student['email']); ?>
-                                    </td>
-
-                                    <td>
-                                        <?php echo htmlspecialchars($student['class_name']); ?>
-                                    </td>
+                                    <td><?php echo htmlspecialchars($student['student_code']); ?></td>
+                                    <td><?php echo htmlspecialchars($student['name']); ?></td>
+                                    <td><?php echo htmlspecialchars($student['email']); ?></td>
+                                    <td><?php echo htmlspecialchars($student['class_name']); ?></td>
                                 </tr>
-
                             <?php endwhile; ?>
-
                         <?php else: ?>
-
                             <tr>
                                 <td colspan="5">No students found in your assigned classes.</td>
                             </tr>
-
                         <?php endif; ?>
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </div>
 
-    </main>
-
-</div>
-
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

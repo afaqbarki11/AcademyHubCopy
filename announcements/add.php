@@ -64,90 +64,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $target_role = "all";
     }
 }
+$page_title = "AcademyHub - Add Announcement";
+$topbar_title = "Add Announcement";
+$topbar_subtitle = "Broadcast an announcement to students or teachers";
+$base_path = "../";
+$active_nav = "announcements";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Announcement</title>
-
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
 <div class="student-container">
-
     <h2 class="form-title">Add Announcement</h2>
 
     <?php if ($success_message !== ""): ?>
-        <p class="success-message">
-            <?php echo htmlspecialchars($success_message); ?>
-        </p>
+        <div class="success-message"><?php echo htmlspecialchars($success_message); ?></div>
     <?php endif; ?>
 
     <?php if ($error_message !== ""): ?>
-        <p class="error-message">
-            <?php echo htmlspecialchars($error_message); ?>
-        </p>
+        <div class="error-message"><?php echo htmlspecialchars($error_message); ?></div>
     <?php endif; ?>
 
     <form method="POST" class="student-form">
         <?php echo csrf_input(); ?>
 
         <label>Announcement Title</label>
-        <input
-            type="text"
-            name="title"
-            maxlength="150"
-            value="<?php echo htmlspecialchars($title); ?>"
-            required
-        >
+        <input type="text" name="title" maxlength="150" value="<?php echo htmlspecialchars($title); ?>" required>
 
         <label>Announcement Message</label>
-        <textarea
-            name="message"
-            rows="6"
-            required
-        ><?php echo htmlspecialchars($message); ?></textarea>
+        <textarea name="message" rows="6" required><?php echo htmlspecialchars($message); ?></textarea>
 
         <label>Target Audience</label>
         <select name="target_role" required>
-
-            <option value="all" <?php echo $target_role === 'all' ? 'selected' : ''; ?>>
-                Everyone
-            </option>
-
-            <option value="teacher" <?php echo $target_role === 'teacher' ? 'selected' : ''; ?>>
-                Teachers
-            </option>
-
-            <option value="student" <?php echo $target_role === 'student' ? 'selected' : ''; ?>>
-                Students
-            </option>
-
+            <option value="all" <?php echo $target_role === 'all' ? 'selected' : ''; ?>>Everyone</option>
+            <option value="teacher" <?php echo $target_role === 'teacher' ? 'selected' : ''; ?>>Teachers</option>
+            <option value="student" <?php echo $target_role === 'student' ? 'selected' : ''; ?>>Students</option>
         </select>
 
-        <button type="submit" class="add-button">
-            Add Announcement
-        </button>
-
+        <div class="form-actions">
+            <button type="submit" class="add-button">Add Announcement</button>
+            <a href="view.php" class="back-button">View Announcements</a>
+        </div>
     </form>
-
-    <br>
-
-    <a href="view.php" class="back-button">
-        View Announcements
-    </a>
-
-    <br><br>
-
-    <a href="../admin/dashboard.php" class="back-button">
-        Back to Dashboard
-    </a>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

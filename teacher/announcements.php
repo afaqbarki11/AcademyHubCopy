@@ -28,105 +28,36 @@ $announcement_query = mysqli_prepare($conn, "
 mysqli_stmt_execute($announcement_query);
 
 $announcements = mysqli_stmt_get_result($announcement_query);
+$page_title = "AcademyHub - Announcements";
+$topbar_title = "Announcements";
+$topbar_subtitle = "Latest notices for faculty";
+$base_path = "../";
+$active_nav = "announcements";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Announcements - AcademyHub</title>
-
-    <link rel="stylesheet" href="../assets/css/dashboard.css">
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-
-<body>
-
-<div class="dashboard-container">
-
-    <!-- Sidebar -->
-    <aside class="sidebar">
-
-        <h2>AcademyHub</h2>
-
-        <ul>
-            <li><a href="dashboard.php">Dashboard</a></li>
-
-            <li><a href="classes.php">My Classes</a></li>
-
-            <li><a href="students.php">My Students</a></li>
-
-            <li><a href="attendance.php">Attendance</a></li>
-
-            <li><a href="exams.php">Exams & Results</a></li>
-
-            <li><a href="announcements.php" class="active">Announcements</a></li>
-
-            <li><a href="../change_password.php">Change Password</a></li>
-
-            <li>
-                <form action="../logout.php" method="POST" class="logout-form">
-                    <?php echo csrf_input(); ?>
-                    <button type="submit" class="logout-link">Logout</button>
-                </form>
-            </li>
-        </ul>
-
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main-content">
-
-        <div class="topbar">
-            <h2>Announcements</h2>
-            <span>Welcome, <?php echo $name; ?></span>
-        </div>
-
-        <div class="dashboard-card">
-
-            <h3>Latest Announcements</h3>
+        <div class="student-container">
+            <div class="page-actions">
+                <h2 style="margin: 0;">Latest Announcements</h2>
+                <a href="dashboard.php" class="back-button">Back to Dashboard</a>
+            </div>
 
             <?php if (mysqli_num_rows($announcements) > 0): ?>
-
                 <?php while ($announcement = mysqli_fetch_assoc($announcements)): ?>
-
-                    <div class="dashboard-card" style="margin-top: 15px;">
-
-                        <h3>
-                            <?php echo htmlspecialchars($announcement['title']); ?>
-                        </h3>
-
-                        <p>
-                            <?php echo nl2br(htmlspecialchars($announcement['message'])); ?>
-                        </p>
-
-                        <p style="margin-top: 12px; color: #666; font-size: 13px;">
-                            Posted by:
-                            <?php echo htmlspecialchars($announcement['posted_by']); ?>
-                        </p>
-
-                        <p style="color: #666; font-size: 13px;">
-                            Date:
+                    <div class="student-form">
+                        <h3><?php echo htmlspecialchars($announcement['title']); ?></h3>
+                        <p><?php echo nl2br(htmlspecialchars($announcement['message'])); ?></p>
+                        <small>
+                            Posted by: <?php echo htmlspecialchars($announcement['posted_by']); ?>
+                            &middot;
                             <?php echo htmlspecialchars($announcement['created_at']); ?>
-                        </p>
-
+                        </small>
                     </div>
-
                 <?php endwhile; ?>
-
             <?php else: ?>
-
-                <p>No announcements available.</p>
-
+                <p class="info-message">No announcements available.</p>
             <?php endif; ?>
-
         </div>
 
-    </main>
-
-</div>
-
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

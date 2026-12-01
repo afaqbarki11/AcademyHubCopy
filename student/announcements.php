@@ -21,68 +21,36 @@ $announcement_query = mysqli_query($conn, "
     WHERE announcements.target_role IN ('all', 'student')
     ORDER BY announcements.id DESC
 ");
+$page_title = "AcademyHub - Announcements";
+$topbar_title = "Announcements";
+$topbar_subtitle = "Latest notices for students";
+$base_path = "../";
+$active_nav = "announcements";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AcademyHub - Announcements</title>
-
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
 <div class="student-container">
-
-    <h2 class="form-title">Announcements</h2>
+    <div class="page-actions">
+        <h2 style="margin: 0;">Announcements</h2>
+        <a href="dashboard.php" class="back-button">Back to Dashboard</a>
+    </div>
 
     <?php if (mysqli_num_rows($announcement_query) > 0): ?>
-
         <?php while ($announcement = mysqli_fetch_assoc($announcement_query)): ?>
-
             <div class="student-form">
-
-                <h3>
-                    <?php echo htmlspecialchars($announcement['title']); ?>
-                </h3>
-
-                <p>
-                    <?php echo nl2br(htmlspecialchars($announcement['message'])); ?>
-                </p>
-
-                <br>
-
+                <h3><?php echo htmlspecialchars($announcement['title']); ?></h3>
+                <p><?php echo nl2br(htmlspecialchars($announcement['message'])); ?></p>
                 <small>
-                    Posted By:
-                    <?php echo htmlspecialchars($announcement['posted_by_name']); ?>
-                </small>
-
-                <br>
-
-                <small>
-                    Date:
+                    Posted By: <?php echo htmlspecialchars($announcement['posted_by_name']); ?>
+                    &middot;
                     <?php echo htmlspecialchars($announcement['created_at']); ?>
                 </small>
-
             </div>
-
-            <br>
-
         <?php endwhile; ?>
-
     <?php else: ?>
-
-        <p>No announcements available.</p>
-
+        <p class="info-message">No announcements available.</p>
     <?php endif; ?>
-
-    <br>
-
-    <a href="dashboard.php" class="back-button">Back to Dashboard</a>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

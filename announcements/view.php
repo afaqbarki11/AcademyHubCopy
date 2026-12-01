@@ -21,31 +21,32 @@ $announcement_query = mysqli_query($conn, "
     INNER JOIN users ON announcements.posted_by = users.id
     ORDER BY announcements.id DESC
 ");
+$page_title = "AcademyHub - Announcements";
+$topbar_title = "Announcements";
+$topbar_subtitle = "Publish and manage notices for teachers and students";
+$base_path = "../";
+$active_nav = "announcements";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Announcements</title>
-
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
 <div class="student-container">
+    <div class="page-actions">
+        <h2 style="margin: 0;">Announcements</h2>
+        <div class="page-actions-group">
+            <a href="add.php" class="add-button">+ Add New Announcement</a>
+            <a href="../admin/dashboard.php" class="back-button">Back to Dashboard</a>
+        </div>
+    </div>
 
-    <h2 class="form-title">Announcements</h2>
-
-    <a href="add.php" class="add-button">Add New Announcement</a>
-
-    <br><br>
+    <?php if (($_GET['updated'] ?? '') === '1'): ?>
+        <div class="success-message">Announcement updated successfully!</div>
+    <?php elseif (($_GET['deleted'] ?? '') === '1'): ?>
+        <div class="delete-success-message">Announcement deleted successfully!</div>
+    <?php endif; ?>
 
     <div class="table-wrapper">
-
         <table class="student-table">
-
             <thead>
                 <tr>
                     <th>ID</th>
@@ -57,78 +58,34 @@ $announcement_query = mysqli_query($conn, "
                     <th>Action</th>
                 </tr>
             </thead>
-
             <tbody>
-
                 <?php if (mysqli_num_rows($announcement_query) > 0): ?>
-
                     <?php while ($row = mysqli_fetch_assoc($announcement_query)): ?>
-
                         <tr>
                             <td><?php echo $row['id']; ?></td>
-
+                            <td><?php echo htmlspecialchars($row['title']); ?></td>
+                            <td><?php echo nl2br(htmlspecialchars($row['message'])); ?></td>
                             <td>
-                                <?php echo htmlspecialchars($row['title']); ?>
+                                <span class="role-badge badge-neutral">
+                                    <?php echo htmlspecialchars(ucfirst($row['target_role'] === 'all' ? 'Everyone' : $row['target_role'])); ?>
+                                </span>
                             </td>
-
+                            <td><?php echo htmlspecialchars($row['posted_by_name']); ?></td>
+                            <td><?php echo htmlspecialchars($row['created_at']); ?></td>
                             <td>
-                                <?php echo nl2br(htmlspecialchars($row['message'])); ?>
-                            </td>
-
-                            <td>
-                                <?php
-                                echo htmlspecialchars(ucfirst($row['target_role'] === 'all' ? 'Everyone' : $row['target_role']));
-                                ?>
-                            </td>
-
-                            <td>
-                                <?php echo htmlspecialchars($row['posted_by_name']); ?>
-                            </td>
-
-                            <td>
-                                <?php echo htmlspecialchars($row['created_at']); ?>
-                            </td>
-
-                            <td>
-                                <a
-                                    href="edit.php?id=<?php echo $row['id']; ?>"
-                                    class="edit-button"
-                                >
-                                    Edit
-                                </a>
-
-                                <a
-                                    href="delete.php?id=<?php echo $row['id']; ?>"
-                                    class="delete-button"
-                                >
-                                    Delete
-                                </a>
+                                <a href="edit.php?id=<?php echo $row['id']; ?>" class="edit-button">Edit</a>
+                                <a href="delete.php?id=<?php echo $row['id']; ?>" class="delete-button">Delete</a>
                             </td>
                         </tr>
-
                     <?php endwhile; ?>
-
                 <?php else: ?>
-
                     <tr>
                         <td colspan="7">No announcements found.</td>
                     </tr>
-
                 <?php endif; ?>
-
             </tbody>
-
         </table>
-
     </div>
-
-    <br>
-
-    <a href="../admin/dashboard.php" class="back-button">
-        Back to Dashboard
-    </a>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

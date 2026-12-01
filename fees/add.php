@@ -65,32 +65,24 @@ if (isset($_POST['add_fee'])) {
         $success = "Fee added successfully!";
     }
 }
+$page_title = "AcademyHub - Add Fee";
+$topbar_title = "Add Fee Record";
+$topbar_subtitle = "Issue a new fee entry for a student";
+$base_path = "../";
+$active_nav = "fees_add";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Fee - AcademyHub</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
     <div class="student-container">
-
         <h2 class="form-title">Add New Fee</h2>
 
         <?php if ($success) { ?>
-            <div class="success-message">
-                <?php echo $success; ?>
-            </div>
+            <div class="success-message"><?php echo htmlspecialchars($success); ?></div>
         <?php } ?>
 
         <?php if (isset($error)) { ?>
-            <div class="delete-success-message">
-                <?php echo htmlspecialchars($error); ?>
-            </div>
+            <div class="error-message"><?php echo htmlspecialchars($error); ?></div>
         <?php } ?>
 
         <form method="POST" class="student-form">
@@ -99,14 +91,12 @@ if (isset($_POST['add_fee'])) {
             <label>Select Student:</label>
             <select name="student_id" required>
                 <option value="">Select Student</option>
-
                 <?php while ($student = mysqli_fetch_assoc($student_query)) { ?>
                     <option value="<?php echo $student['id']; ?>"
                         <?php echo (isset($_POST['student_id']) && $_POST['student_id'] == $student['id']) ? 'selected' : ''; ?>>
                         <?php echo htmlspecialchars($student['name'] . " (" . $student['student_code'] . ")"); ?>
                     </option>
                 <?php } ?>
-
             </select>
 
             <label>Total Fee Amount:</label>
@@ -128,11 +118,11 @@ if (isset($_POST['add_fee'])) {
             <label>Remarks:</label>
             <textarea name="remarks"><?php echo htmlspecialchars($_POST['remarks'] ?? ''); ?></textarea>
 
-            <button type="submit" name="add_fee">Add Fee</button>
-
+            <div class="form-actions">
+                <button type="submit" name="add_fee">Add Fee</button>
+                <a href="view.php" class="back-button">Back to Fees</a>
+            </div>
         </form>
-
     </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

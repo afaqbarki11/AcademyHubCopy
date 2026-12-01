@@ -95,32 +95,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+$page_title = "AcademyHub - Add Result";
+$topbar_title = "Add Student Result";
+$topbar_subtitle = "Record marks and grades for an exam";
+$base_path = "../";
+$active_nav = "results_add";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Student Result</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
 <div class="student-container">
-
     <h2 class="form-title">Add Student Result</h2>
 
     <?php if ($success): ?>
-        <p class="success-message">
-            <?php echo htmlspecialchars($success); ?>
-        </p>
+        <div class="success-message"><?php echo htmlspecialchars($success); ?></div>
     <?php endif; ?>
 
     <?php if ($error): ?>
-        <p class="delete-success-message">
-            <?php echo htmlspecialchars($error); ?>
-        </p>
+        <div class="error-message"><?php echo htmlspecialchars($error); ?></div>
     <?php endif; ?>
 
     <form method="POST" class="student-form">
@@ -129,15 +121,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <label>Select Exam</label>
         <select name="exam_id" required>
             <option value="">Select Exam</option>
-
             <?php while ($exam = mysqli_fetch_assoc($exam_query)): ?>
                 <option value="<?php echo $exam['id']; ?>"
                     <?php echo isset($exam_id) && $exam_id == $exam['id'] ? 'selected' : ''; ?>>
-
-                    <?php echo htmlspecialchars(
-                        $exam['exam_name'] . " (" . $exam['total_marks'] . " Marks)"
-                    ); ?>
-
+                    <?php echo htmlspecialchars($exam['exam_name'] . " (" . $exam['total_marks'] . " Marks)"); ?>
                 </option>
             <?php endwhile; ?>
         </select>
@@ -145,38 +132,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <label>Select Student</label>
         <select name="student_id" required>
             <option value="">Select Student</option>
-
             <?php while ($student = mysqli_fetch_assoc($student_query)): ?>
                 <option value="<?php echo $student['id']; ?>"
                     <?php echo isset($student_id) && $student_id == $student['id'] ? 'selected' : ''; ?>>
-
-                    <?php echo htmlspecialchars(
-                        $student['student_code'] . " - " . $student['name']
-                    ); ?>
-
+                    <?php echo htmlspecialchars($student['student_code'] . " - " . $student['name']); ?>
                 </option>
             <?php endwhile; ?>
         </select>
 
         <label>Marks Obtained</label>
-        <input type="number" name="marks_obtained"
-               step="0.01" min="0" required
+        <input type="number" name="marks_obtained" step="0.01" min="0" required
                value="<?php echo htmlspecialchars($_POST['marks_obtained'] ?? ''); ?>">
 
         <label>Grade</label>
-        <input type="text" name="grade"
-               value="<?php echo htmlspecialchars($_POST['grade'] ?? ''); ?>">
+        <input type="text" name="grade" value="<?php echo htmlspecialchars($_POST['grade'] ?? ''); ?>">
 
         <label>Remarks</label>
         <textarea name="remarks"><?php echo htmlspecialchars($_POST['remarks'] ?? ''); ?></textarea>
 
-        <button type="submit" class="add-button">Save Result</button>
-
-        <a href="view_results.php" class="cancel-button">Cancel</a>
-
+        <div class="form-actions">
+            <button type="submit" class="add-button">Save Result</button>
+            <a href="view_results.php" class="cancel-button">Cancel</a>
+        </div>
     </form>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

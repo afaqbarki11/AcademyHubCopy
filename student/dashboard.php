@@ -135,74 +135,14 @@ $announcement_query = mysqli_query($conn, "
     LIMIT 5
 ");
 
+$page_title = "AcademyHub - Student Dashboard";
+$topbar_title = "Student Dashboard";
+$topbar_subtitle = "Track your attendance, fees, exam results, and notices";
+$base_path = "../";
+$active_nav = "dashboard";
+
+require_once "../includes/header.php";
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AcademyHub - Student Dashboard</title>
-
-    <link rel="stylesheet" href="../assets/css/dashboard.css">
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
-<div class="dashboard-container">
-
-    <!-- Sidebar -->
-    
-<!-- Sidebar -->
-<aside class="sidebar">
-
-    <h2>AcademyHub</h2>
-
-    <ul>
-        <li>
-            <a href="dashboard.php" class="active">Dashboard</a>
-        </li>
-
-        <li>
-            <a href="attendance.php">My Attendance</a>
-        </li>
-
-        <li>
-            <a href="fees.php">My Fees</a>
-        </li>
-
-        <li>
-            <a href="results.php">My Exam Results</a>
-        </li>
-
-        <li>
-    <a href="announcements.php">Announcements</a>
-</li>
-
-<li>
-    <a href="../change_password.php">Change Password</a>
-</li>
-
-<li>
-    <form action="../logout.php" method="POST" class="logout-form">
-        <?php echo csrf_input(); ?>
-        <button type="submit" class="logout-link">Logout</button>
-    </form>
-</li>
-    </ul>
-
-</aside>
-
-
-
-    <!-- Main Content -->
-    <main class="main-content">
-
-        <div class="topbar">
-            <h2>Student Dashboard</h2>
-            <span>Welcome, <?php echo $name; ?></span>
-        </div>
-
 
         <!-- Dashboard Summary -->
         <div class="dashboard-cards">
@@ -212,17 +152,17 @@ $announcement_query = mysqli_query($conn, "
                 <p><?php echo $total_attendance; ?></p>
             </div>
 
-            <div class="dashboard-card">
+            <div class="dashboard-card card-emerald">
                 <h3>Present</h3>
                 <p><?php echo $present_count; ?></p>
             </div>
 
-            <div class="dashboard-card">
+            <div class="dashboard-card card-rose">
                 <h3>Absent</h3>
                 <p><?php echo $absent_count; ?></p>
             </div>
 
-            <div class="dashboard-card">
+            <div class="dashboard-card card-sky">
                 <h3>Total Results</h3>
                 <p><?php echo $total_results; ?></p>
             </div>
@@ -232,12 +172,12 @@ $announcement_query = mysqli_query($conn, "
                 <p><?php echo number_format($total_fee, 2); ?></p>
             </div>
 
-            <div class="dashboard-card">
+            <div class="dashboard-card card-emerald">
                 <h3>Paid Fee</h3>
                 <p><?php echo number_format($paid_fee, 2); ?></p>
             </div>
 
-            <div class="dashboard-card">
+            <div class="dashboard-card card-amber">
                 <h3>Remaining Fee</h3>
                 <p><?php echo number_format($remaining_fee, 2); ?></p>
             </div>
@@ -423,16 +363,4 @@ $announcement_query = mysqli_query($conn, "
 
         </section>
 
-    </main>
-
-</div>
-
-
-<script>
-function toggleDropdown(element) {
-    element.parentElement.classList.toggle("active");
-}
-</script>
-
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

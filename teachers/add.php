@@ -1,119 +1,106 @@
-
 <?php
 session_start();
 
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-    header("Location: ../login.php");
-    exit();
-}
-
 require_once "../config/db_connect.php";
+require_once "../config/auth.php";
 
+require_role('admin');
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
+$success = false;
+$error = "";
+
 if (isset($_POST['add_teacher'])) {
+    $name = trim($_POST['name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $teacher_code = trim($_POST['teacher_code'] ?? '');
+    $phone = trim($_POST['phone'] ?? '');
+    $gender = $_POST['gender'] ?? '';
+    $qualification = trim($_POST['qualification'] ?? '');
+    $specialization = trim($_POST['specialization'] ?? '');
+    $address = trim($_POST['address'] ?? '');
+    $joining_date = $_POST['joining_date'] ?? '';
 
-    $name = $_POST['name'];
-    $email = $_POST['email'];
-    $password = $_POST['password'];
-    $teacher_code = $_POST['teacher_code'];
-    $phone = $_POST['phone'];
-    $gender = $_POST['gender'];
-    $qualification = $_POST['qualification'];
-    $specialization = $_POST['specialization'];
-    $address = $_POST['address'];
-    $joining_date = $_POST['joining_date'];
+    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '' || $teacher_code === '' || $joining_date === '') {
+        $error = "Please fill in all required fields with valid information.";
+    } else {
+        $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+        $transaction_started = false;
 
-    $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+        try {
+            $conn->begin_transaction();
+            $transaction_started = true;
 
-    try {
+            $user_query = mysqli_prepare($conn, "
+                INSERT INTO users (name, email, password, role)
+                VALUES (?, ?, ?, 'teacher')
+            ");
+            mysqli_stmt_bind_param($user_query, "sss", $name, $email, $hashed_password);
+            mysqli_stmt_execute($user_query);
+            $user_id = mysqli_insert_id($conn);
+            mysqli_stmt_close($user_query);
 
-        $conn->begin_transaction();
+            $teacher_query = mysqli_prepare($conn, "
+                INSERT INTO teachers (
+                    user_id, teacher_code, phone, gender, qualification, specialization, address, joining_date
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ");
+            mysqli_stmt_bind_param(
+                $teacher_query,
+                "isssssss",
+                $user_id,
+                $teacher_code,
+                $phone,
+                $gender,
+                $qualification,
+                $specialization,
+                $address,
+                $joining_date
+            );
+            mysqli_stmt_execute($teacher_query);
+            mysqli_stmt_close($teacher_query);
 
-        $user_query = mysqli_prepare($conn, "
-            INSERT INTO users (name, email, password, role)
-            VALUES (?, ?, ?, 'teacher')
-        ");
+            $conn->commit();
+            $transaction_started = false;
+            $success = true;
+        } catch (Throwable $e) {
+            if ($transaction_started) {
+                $conn->rollback();
+            }
 
-        mysqli_stmt_bind_param(
-            $user_query,
-            "sss",
-            $name,
-            $email,
-            $hashed_password
-        );
-
-        mysqli_stmt_execute($user_query);
-
-        $user_id = mysqli_insert_id($conn);
-
-        $teacher_query = mysqli_prepare($conn, "
-            INSERT INTO teachers (
-                user_id,
-                teacher_code,
-                phone,
-                gender,
-                qualification,
-                specialization,
-                address,
-                joining_date
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        ");
-
-        mysqli_stmt_bind_param(
-            $teacher_query,
-            "isssssss",
-            $user_id,
-            $teacher_code,
-            $phone,
-            $gender,
-            $qualification,
-            $specialization,
-            $address,
-            $joining_date
-        );
-
-        mysqli_stmt_execute($teacher_query);
-
-        $conn->commit();
-
-        $success = true;
-
-    } catch (Throwable $e) {
-
-        $conn->rollback();
-
-        echo "<p style='color:red;'>Error: "
-            . htmlspecialchars($e->getMessage())
-            . "</p>";
-
+            if ($e instanceof mysqli_sql_exception && $e->getCode() == 1062) {
+                $error = "A teacher with this email or teacher code already exists.";
+            } else {
+                error_log("Unable to add teacher: " . $e->getMessage());
+                $error = "Unable to add teacher. Please try again.";
+            }
+        }
     }
 }
+
+$page_title = "AcademyHub - Add Teacher";
+$topbar_title = "Add New Teacher";
+$topbar_subtitle = "Onboard a faculty member";
+$base_path = "../";
+$active_nav = "teachers";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AcademyHub - Add Teacher</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
     <div class="student-container">
-
-        <?php if (isset($success)) { ?>
-            <div class="success-message">
-                Teacher added successfully!
-            </div>
+        <?php if ($success) { ?>
+            <div class="success-message">Teacher added successfully!</div>
+        <?php } ?>
+        <?php if ($error !== "") { ?>
+            <div class="error-message"><?php echo htmlspecialchars($error); ?></div>
         <?php } ?>
 
         <h2 class="form-title">Add New Teacher</h2>
 
         <form method="POST" action="" class="student-form">
-           <?php echo csrf_input(); ?>
+            <?php echo csrf_input(); ?>
 
             <label>Full Name:</label>
             <input type="text" name="name" required>
@@ -122,7 +109,7 @@ if (isset($_POST['add_teacher'])) {
             <input type="email" name="email" required>
 
             <label>Password:</label>
-            <input type="password" name="password" required>
+            <input type="password" name="password" minlength="8" required>
 
             <label>Teacher Code:</label>
             <input type="text" name="teacher_code" required>
@@ -150,13 +137,11 @@ if (isset($_POST['add_teacher'])) {
             <label>Joining Date:</label>
             <input type="date" name="joining_date" required>
 
-            <button type="submit" name="add_teacher">
-                Add Teacher
-            </button>
-
+            <div class="form-actions">
+                <button type="submit" name="add_teacher">Add Teacher</button>
+                <a href="view.php" class="back-button">Back to Teachers</a>
+            </div>
         </form>
-
     </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

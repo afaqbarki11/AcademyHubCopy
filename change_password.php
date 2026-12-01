@@ -12,6 +12,7 @@ if (
 }
 
 require_once "config/db_connect.php";
+require_once "config/auth.php";
 
 $message = "";
 $message_type = "";
@@ -101,82 +102,62 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $dashboard_link = $_SESSION['role'] . "/dashboard.php";
+$page_title = "AcademyHub - Change Password";
+$topbar_title = "Change Password";
+$topbar_subtitle = "Update your account security credentials";
+$base_path = "./";
+$active_nav = "change_password";
+$is_head_admin = ($_SESSION['role'] === 'admin') ? is_head_admin($conn) : false;
 
+require_once "includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+    <div class="student-container">
+        <h2 class="form-title">Change Password</h2>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <?php if (!empty($message)) { ?>
+            <div class="<?php echo $message_type === 'success' ? 'success-message' : 'error-message'; ?>">
+                <?php echo htmlspecialchars($message); ?>
+            </div>
+        <?php } ?>
 
-    <title>AcademyHub - Change Password</title>
+        <form method="POST" action="" class="student-form">
+            <?php echo csrf_input(); ?>
 
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
+            <label for="current_password">Current Password:</label>
+            <input
+                type="password"
+                id="current_password"
+                name="current_password"
+                placeholder="Enter current password"
+                required
+            >
 
-<body>
+            <label for="new_password">New Password:</label>
+            <input
+                type="password"
+                id="new_password"
+                name="new_password"
+                placeholder="Enter new password (min 8 characters)"
+                minlength="8"
+                required
+            >
 
-    <h2>Change Password</h2>
+            <label for="confirm_password">Confirm New Password:</label>
+            <input
+                type="password"
+                id="confirm_password"
+                name="confirm_password"
+                placeholder="Confirm new password"
+                minlength="8"
+                required
+            >
 
-    <?php if (!empty($message)) { ?>
+            <div class="form-actions">
+                <button type="submit">Change Password</button>
+                <a href="<?php echo htmlspecialchars($dashboard_link); ?>" class="back-button">Back to Dashboard</a>
+            </div>
+        </form>
+    </div>
 
-        <p style="color: <?php echo $message_type === 'success' ? 'green' : 'red'; ?>; margin-bottom: 15px;">
-            <?php echo htmlspecialchars($message); ?>
-        </p>
-
-    <?php } ?>
-
-    <form method="POST" action="">
-        <?php echo csrf_input(); ?>
-
-        <label>Current Password:</label>
-
-        <input
-            type="password"
-            name="current_password"
-            placeholder="Enter current password"
-            required
-        >
-
-        <br><br>
-
-        <label>New Password:</label>
-
-        <input
-            type="password"
-            name="new_password"
-            placeholder="Enter new password"
-            minlength="8"
-            required
-        >
-
-        <br><br>
-
-        <label>Confirm New Password:</label>
-
-        <input
-            type="password"
-            name="confirm_password"
-            placeholder="Confirm new password"
-            minlength="8"
-            required
-        >
-
-        <br><br>
-
-        <button type="submit">
-            Change Password
-        </button>
-
-    </form>
-
-    <p style="margin-top: 20px;">
-        <a href="<?php echo htmlspecialchars($dashboard_link); ?>">
-            Back to Dashboard
-        </a>
-    </p>
-
-</body>
-</html>
+<?php require_once "includes/footer.php"; ?>

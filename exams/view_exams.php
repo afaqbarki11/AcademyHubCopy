@@ -23,30 +23,32 @@ $exam_query = mysqli_query($conn, "
     INNER JOIN classes ON exams.class_id = classes.id
     ORDER BY exams.exam_date DESC, exams.id DESC
 ");
+$page_title = "AcademyHub - Exams";
+$topbar_title = "Exam Records";
+$topbar_subtitle = "Schedule, update, and manage class examinations";
+$base_path = "../";
+$active_nav = "exams_view";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Exams</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
 <div class="student-container">
+    <div class="page-actions">
+        <h2 style="margin: 0;">Exam Records</h2>
+        <div class="page-actions-group">
+            <a href="add_exam.php" class="add-button">+ Add New Exam</a>
+            <a href="../admin/dashboard.php" class="back-button">Back to Dashboard</a>
+        </div>
+    </div>
 
-    <h2 class="form-title">Exam Records</h2>
-
-    <a href="add_exam.php" class="add-button">Add New Exam</a>
-
-    <br><br>
+    <?php if (($_GET['updated'] ?? '') === '1'): ?>
+        <div class="success-message">Exam updated successfully!</div>
+    <?php elseif (($_GET['deleted'] ?? '') === '1'): ?>
+        <div class="delete-success-message">Exam deleted successfully!</div>
+    <?php endif; ?>
 
     <div class="table-wrapper">
-
         <table class="student-table">
-
             <thead>
                 <tr>
                     <th>ID</th>
@@ -60,62 +62,32 @@ $exam_query = mysqli_query($conn, "
                     <th>Action</th>
                 </tr>
             </thead>
-
             <tbody>
-
                 <?php if (mysqli_num_rows($exam_query) > 0): ?>
-
                     <?php while ($row = mysqli_fetch_assoc($exam_query)): ?>
-
                         <tr>
                             <td><?php echo $row['id']; ?></td>
-
                             <td><?php echo htmlspecialchars($row['exam_name']); ?></td>
-
                             <td><?php echo htmlspecialchars($row['class_name']); ?></td>
-
                             <td><?php echo htmlspecialchars($row['batch_name']); ?></td>
-
                             <td><?php echo htmlspecialchars($row['exam_date']); ?></td>
-
                             <td><?php echo htmlspecialchars($row['total_marks']); ?></td>
-
                             <td><?php echo htmlspecialchars($row['passing_marks']); ?></td>
-
                             <td><?php echo htmlspecialchars($row['description'] ?? ''); ?></td>
-
-                           <td>
-    <a href="edit_exam.php?id=<?php echo $row['id']; ?>" class="edit-button">
-        Edit
-    </a>
-
-    <a href="delete_exam.php?id=<?php echo $row['id']; ?>" class="delete-button">
-        Delete
-    </a>
-</td>
+                            <td>
+                                <a href="edit_exam.php?id=<?php echo $row['id']; ?>" class="edit-button">Edit</a>
+                                <a href="delete_exam.php?id=<?php echo $row['id']; ?>" class="delete-button">Delete</a>
+                            </td>
                         </tr>
-
                     <?php endwhile; ?>
-
                 <?php else: ?>
-
                     <tr>
                         <td colspan="9">No exams found.</td>
                     </tr>
-
                 <?php endif; ?>
-
             </tbody>
-
         </table>
-
     </div>
-
-    <br>
-
-    <a href="../admin/dashboard.php" class="back-button">Back to Dashboard</a>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

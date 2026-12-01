@@ -100,45 +100,57 @@ if (isset($_POST['send_link'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>AcademyHub - Forgot Password</title>
-
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
 <body>
 
-    <h2>Forgot Password</h2>
+    <div class="auth-shell">
+        <div class="auth-brand">
+            <div class="auth-logo">A</div>
+            <div>
+                <h1>AcademyHub</h1>
+                <p>Account Recovery</p>
+            </div>
+        </div>
 
-    <?php if (!empty($message)) { ?>
-        <p style="color: #2563eb; margin-bottom: 15px;">
-            <?php echo htmlspecialchars($message); ?>
-        </p>
-    <?php } ?>
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2>Forgot Password</h2>
+                <p>Enter your registered email address to receive a password reset link.</p>
+            </div>
 
-    <form method="POST" action="">
-        <?php echo csrf_input(); ?>
+            <?php if (!empty($message)) { ?>
+                <div class="auth-alert auth-alert-info">
+                    <?php echo htmlspecialchars($message); ?>
+                </div>
+            <?php } ?>
 
-        <label>Email Address:</label>
+            <form method="POST" action="" class="auth-form">
+                <?php echo csrf_input(); ?>
 
-        <input
-            type="email"
-            name="email"
-            placeholder="Enter your email"
-            required
-        >
+                <div class="form-group">
+                    <label for="email">Email Address:</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
 
-        <br><br>
+                <button type="submit" name="send_link" class="auth-submit">
+                    Send Reset Link
+                </button>
+            </form>
 
-        <button type="submit" name="send_link">
-            Send Reset Link
-        </button>
-
-    </form>
-
-    <p>
-        <a href="login.php">Back to Login</a>
-    </p>
+            <div class="auth-footer">
+                <a href="login.php">Back to Login</a>
+            </div>
+        </div>
+    </div>
 
 </body>
 </html>

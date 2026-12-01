@@ -1,16 +1,13 @@
-
 <?php
 session_start();
 
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-    header("Location: ../login.php");
-    exit();
-}
-
 require_once "../config/db_connect.php";
+require_once "../config/auth.php";
+
+require_role('admin');
 
 $teacher_query = mysqli_query($conn, "
-    SELECT 
+    SELECT
         teachers.id,
         teachers.teacher_code,
         users.name,
@@ -24,28 +21,27 @@ $teacher_query = mysqli_query($conn, "
     INNER JOIN users ON teachers.user_id = users.id
     ORDER BY teachers.id DESC
 ");
+
+$page_title = "AcademyHub - Teachers";
+$topbar_title = "Teacher Management";
+$topbar_subtitle = "Manage faculty profiles and credentials";
+$base_path = "../";
+$active_nav = "teachers";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AcademyHub - Teachers</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
     <div class="student-container">
-
-        <h2>Teacher Management</h2>
-
-        <a href="add.php" class="add-button">+ Add New Teacher</a>
+        <div class="page-actions">
+            <h2 style="margin: 0;">Teachers</h2>
+            <div class="page-actions-group">
+                <a href="add.php" class="add-button">+ Add New Teacher</a>
+                <a href="../admin/dashboard.php" class="back-button">Back to Dashboard</a>
+            </div>
+        </div>
 
         <div class="table-wrapper">
-
             <table class="student-table">
-
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -60,56 +56,33 @@ $teacher_query = mysqli_query($conn, "
                         <th>Actions</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
-                    <?php if (mysqli_num_rows($teacher_query) > 0) { ?>
-
+                    <?php if ($teacher_query && mysqli_num_rows($teacher_query) > 0) { ?>
                         <?php while ($teacher = mysqli_fetch_assoc($teacher_query)) { ?>
-
                             <tr>
-                                <td><?php echo $teacher['id']; ?></td>
-
+                                <td><?php echo (int) $teacher['id']; ?></td>
                                 <td><?php echo htmlspecialchars($teacher['teacher_code']); ?></td>
-
                                 <td><?php echo htmlspecialchars($teacher['name']); ?></td>
-
                                 <td><?php echo htmlspecialchars($teacher['email']); ?></td>
-
                                 <td><?php echo htmlspecialchars($teacher['phone'] ?? ''); ?></td>
-
-                                <td><?php echo htmlspecialchars($teacher['gender']); ?></td>
-
+                                <td><?php echo htmlspecialchars($teacher['gender'] ?? ''); ?></td>
                                 <td><?php echo htmlspecialchars($teacher['qualification'] ?? ''); ?></td>
-
                                 <td><?php echo htmlspecialchars($teacher['specialization'] ?? ''); ?></td>
-
-                                <td><?php echo htmlspecialchars($teacher['joining_date']); ?></td>
-
+                                <td><?php echo htmlspecialchars($teacher['joining_date'] ?? ''); ?></td>
                                 <td>
-                                    <a href="edit.php?id=<?php echo $teacher['id']; ?>" class="edit-button">Edit</a>
-
-                                    <a href="delete.php?id=<?php echo $teacher['id']; ?>" class="delete-button">Delete</a>
+                                    <a href="edit.php?id=<?php echo (int) $teacher['id']; ?>" class="edit-button">Edit</a>
+                                    <a href="delete.php?id=<?php echo (int) $teacher['id']; ?>" class="delete-button">Delete</a>
                                 </td>
                             </tr>
-
                         <?php } ?>
-
                     <?php } else { ?>
-
                         <tr>
                             <td colspan="10">No teachers found.</td>
                         </tr>
-
                     <?php } ?>
-
                 </tbody>
-
             </table>
-
         </div>
-
     </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

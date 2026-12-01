@@ -82,111 +82,54 @@ $class_query = mysqli_query($conn, "
     FROM classes
     ORDER BY class_name
 ");
+$page_title = "AcademyHub - Edit Exam";
+$topbar_title = "Edit Exam";
+$topbar_subtitle = "Update exam schedule and marks threshold";
+$base_path = "../";
+$active_nav = "exams_view";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Exam - AcademyHub</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-    <style>
-    .student-form {
-        display: block;
-    }
-
-    .student-form label {
-        display: block;
-        margin: 12px 0 6px;
-    }
-
-    .student-form input,
-    .student-form select,
-    .student-form textarea {
-        width: 100%;
-        display: block;
-        margin-bottom: 15px;
-    }
-</style>
-</head>
-<body>
-
 <div class="student-container">
+    <h2 class="form-title">Edit Exam</h2>
+
+    <?php if (isset($error)): ?>
+        <div class="error-message"><?php echo htmlspecialchars($error); ?></div>
+    <?php endif; ?>
 
     <form method="POST" class="student-form">
-       <?php echo csrf_input(); ?>
-
-        <h2 class="form-title">Edit Exam</h2>
-
-        <?php if (isset($error)): ?>
-            <p class="delete-success-message">
-                <?php echo htmlspecialchars($error); ?>
-            </p>
-        <?php endif; ?>
+        <?php echo csrf_input(); ?>
 
         <label>Exam Name</label>
-        <input
-            type="text"
-            name="exam_name"
-            value="<?php echo htmlspecialchars($exam['exam_name']); ?>"
-            required
-        >
+        <input type="text" name="exam_name" value="<?php echo htmlspecialchars($exam['exam_name']); ?>" required>
 
         <label>Class</label>
         <select name="class_id" required>
-
             <?php while ($class = mysqli_fetch_assoc($class_query)): ?>
-
-                <option
-                    value="<?php echo $class['id']; ?>"
-                    <?php echo ($class['id'] == $exam['class_id']) ? 'selected' : ''; ?>
-                >
+                <option value="<?php echo $class['id']; ?>" <?php echo ($class['id'] == $exam['class_id']) ? 'selected' : ''; ?>>
                     <?php echo htmlspecialchars($class['class_name']); ?>
                 </option>
-
             <?php endwhile; ?>
-
         </select>
 
         <label>Exam Date</label>
-        <input
-            type="date"
-            name="exam_date"
-            value="<?php echo htmlspecialchars($exam['exam_date']); ?>"
-            required
-        >
+        <input type="date" name="exam_date" value="<?php echo htmlspecialchars($exam['exam_date']); ?>" required>
 
         <label>Total Marks</label>
-        <input
-            type="number"
-            name="total_marks"
-            value="<?php echo htmlspecialchars($exam['total_marks']); ?>"
-            min="1"
-            step="any"
-            required
-        >
+        <input type="number" name="total_marks" value="<?php echo htmlspecialchars($exam['total_marks']); ?>" min="1" step="any" required>
 
         <label>Passing Marks</label>
-        <input
-            type="number"
-            name="passing_marks"
-            value="<?php echo htmlspecialchars($exam['passing_marks']); ?>"
-            min="0"
-            step="any"
-            required
-        >
+        <input type="number" name="passing_marks" value="<?php echo htmlspecialchars($exam['passing_marks']); ?>" min="0" step="any" required>
 
         <label>Description</label>
         <textarea name="description"><?php echo htmlspecialchars($exam['description'] ?? ''); ?></textarea>
 
-        <button type="submit" class="add-button">Update Exam</button>
-
-        <a href="view_exams.php" class="back-button">Back</a>
-
+        <div class="form-actions">
+            <button type="submit" class="add-button">Update Exam</button>
+            <a href="view_exams.php" class="back-button">Back</a>
+        </div>
     </form>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

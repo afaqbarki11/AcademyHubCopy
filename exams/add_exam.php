@@ -66,32 +66,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $success = "Exam added successfully!";
     }
 }
+$page_title = "AcademyHub - Add Exam";
+$topbar_title = "Add Exam";
+$topbar_subtitle = "Schedule a new examination for a class";
+$base_path = "../";
+$active_nav = "exams_add";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Exam</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
 <div class="student-container">
-
     <h2 class="form-title">Add New Exam</h2>
 
     <?php if ($success): ?>
-        <p class="success-message">
-            <?php echo htmlspecialchars($success); ?>
-        </p>
+        <div class="success-message"><?php echo htmlspecialchars($success); ?></div>
     <?php endif; ?>
 
     <?php if ($error): ?>
-        <p class="delete-success-message">
-            <?php echo htmlspecialchars($error); ?>
-        </p>
+        <div class="error-message"><?php echo htmlspecialchars($error); ?></div>
     <?php endif; ?>
 
     <form method="POST" class="student-form">
@@ -100,17 +92,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <label>Select Class</label>
         <select name="class_id" required>
             <option value="">Select Class</option>
-
             <?php while ($class = mysqli_fetch_assoc($class_query)): ?>
                 <option value="<?php echo $class['id']; ?>"
                     <?php echo isset($class_id) && $class_id == $class['id'] ? 'selected' : ''; ?>>
-
-                    <?php
-                    echo htmlspecialchars(
-                        $class['class_name'] . " - " . $class['batch_name']
-                    );
-                    ?>
-
+                    <?php echo htmlspecialchars($class['class_name'] . " - " . $class['batch_name']); ?>
                 </option>
             <?php endwhile; ?>
         </select>
@@ -134,13 +119,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <label>Description</label>
         <textarea name="description"><?php echo htmlspecialchars($_POST['description'] ?? ''); ?></textarea>
 
-        <button type="submit" class="add-button">Add Exam</button>
-
-        <a href="view_exam.php" class="cancel-button">Cancel</a>
-
+        <div class="form-actions">
+            <button type="submit" class="add-button">Add Exam</button>
+            <a href="view_exams.php" class="cancel-button">Cancel</a>
+        </div>
     </form>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

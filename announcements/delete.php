@@ -49,54 +49,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header("Location: view.php?deleted=1");
     exit();
 }
+$page_title = "AcademyHub - Delete Announcement";
+$topbar_title = "Delete Announcement";
+$topbar_subtitle = "Confirm announcement removal";
+$base_path = "../";
+$active_nav = "announcements";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delete Announcement</title>
-
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
 <div class="student-container">
-
     <h2 class="form-title">Delete Announcement</h2>
 
     <p>Are you sure you want to delete this announcement?</p>
+    <p><strong>Title:</strong> <?php echo htmlspecialchars($announcement['title']); ?></p>
 
-    <br>
-
-    <p>
-        <strong>Title:</strong>
-        <?php echo htmlspecialchars($announcement['title']); ?>
-    </p>
-
-    <br>
-
-    <form method="POST">
+    <form method="POST" class="form-actions">
         <?php echo csrf_input(); ?>
-
-        <input
-            type="hidden"
-            name="announcement_id"
-            value="<?php echo $announcement_id; ?>"
-        >
-
-        <button type="submit" class="confirm-delete-button">
-            Confirm Delete
-        </button>
-
-        <a href="view.php" class="cancel-button">
-            Cancel
-        </a>
-
+        <input type="hidden" name="announcement_id" value="<?php echo $announcement_id; ?>">
+        <button type="submit" class="confirm-delete-button">Confirm Delete</button>
+        <a href="view.php" class="cancel-button">Cancel</a>
     </form>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

@@ -31,27 +31,23 @@ mysqli_stmt_bind_param($result_query, "i", $user_id);
 mysqli_stmt_execute($result_query);
 
 $result = mysqli_stmt_get_result($result_query);
+$page_title = "AcademyHub - My Exam Results";
+$topbar_title = "My Exam Results";
+$topbar_subtitle = "Scores, grades, and examiner remarks";
+$base_path = "../";
+$active_nav = "results";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AcademyHub - My Exam Results</title>
-
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
 <div class="student-container">
-
-    <h2 class="form-title">My Exam Results</h2>
+    <div class="page-actions">
+        <h2 style="margin: 0;">My Exam Results</h2>
+        <a href="dashboard.php" class="back-button">Back to Dashboard</a>
+    </div>
 
     <div class="table-wrapper">
-
         <table class="student-table">
-
             <thead>
                 <tr>
                     <th>ID</th>
@@ -63,62 +59,27 @@ $result = mysqli_stmt_get_result($result_query);
                     <th>Remarks</th>
                 </tr>
             </thead>
-
             <tbody>
-
                 <?php if (mysqli_num_rows($result) > 0): ?>
-
                     <?php while ($row = mysqli_fetch_assoc($result)): ?>
-
                         <tr>
                             <td><?php echo $row['id']; ?></td>
-
-                            <td>
-                                <?php echo htmlspecialchars($row['exam_name']); ?>
-                            </td>
-
-                            <td>
-                                <?php echo htmlspecialchars($row['exam_date']); ?>
-                            </td>
-
-                            <td>
-                                <?php echo htmlspecialchars($row['total_marks']); ?>
-                            </td>
-
-                            <td>
-                                <?php echo htmlspecialchars($row['marks_obtained']); ?>
-                            </td>
-
-                            <td>
-                                <?php echo htmlspecialchars($row['grade']); ?>
-                            </td>
-
-                            <td>
-                                <?php echo htmlspecialchars($row['remarks'] ?? ''); ?>
-                            </td>
+                            <td><?php echo htmlspecialchars($row['exam_name']); ?></td>
+                            <td><?php echo htmlspecialchars($row['exam_date']); ?></td>
+                            <td><?php echo htmlspecialchars($row['total_marks']); ?></td>
+                            <td><?php echo htmlspecialchars($row['marks_obtained']); ?></td>
+                            <td><?php echo htmlspecialchars($row['grade'] ?? ''); ?></td>
+                            <td><?php echo htmlspecialchars($row['remarks'] ?? ''); ?></td>
                         </tr>
-
                     <?php endwhile; ?>
-
                 <?php else: ?>
-
                     <tr>
                         <td colspan="7">No exam results found.</td>
                     </tr>
-
                 <?php endif; ?>
-
             </tbody>
-
         </table>
-
     </div>
-
-    <br>
-
-    <a href="dashboard.php" class="back-button">Back to Dashboard</a>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

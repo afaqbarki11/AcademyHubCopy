@@ -1,11 +1,12 @@
 :root {
-    --ink: #17243b;
+    --ink: #0f172a;
+    --ink-soft: #334155;
     --muted: #64748b;
-    --primary: #3658d4;
-    --primary-dark: #2947b6;
-    --line: #e2e9f3;
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+    --line: #e2e8f0;
     --surface: #ffffff;
-    --focus: rgba(54, 88, 212, 0.16);
+    --focus: rgba(79, 70, 229, 0.16);
 }
 
 * {
@@ -13,57 +14,76 @@
 }
 
 body {
-    display: flow-root;
-    min-height: 100vh;
     margin: 0;
     padding: 0;
-    background: #f3f6fb;
+    background: #f1f5f9;
     color: var(--ink);
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .student-container {
-    width: min(1360px, calc(100% - 48px));
-    margin: 32px auto;
-    padding: clamp(20px, 3vw, 32px);
+    width: 100%;
+    margin: 0;
+    padding: clamp(20px, 2.8vw, 28px);
     border: 1px solid var(--line);
-    border-radius: 17px;
+    border-radius: 16px;
     background: var(--surface);
-    box-shadow: 0 9px 28px rgba(31, 51, 91, 0.055);
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+}
+
+/* Standalone fallback if any page renders without dashboard-container */
+body > .student-container {
+    width: min(1240px, calc(100% - 40px));
+    margin: 28px auto;
 }
 
 .main-content .student-container {
     width: 100%;
-    margin: 16px 0;
-}
-
-.student-container:has(> form.student-form) {
-    max-width: 900px;
-}
-
-.student-container > form:not(.student-form) {
-    max-width: 560px;
+    margin: 0;
 }
 
 .student-container h2 {
-    margin: 0 0 22px;
-    color: #263757;
-    font-size: clamp(20px, 2.8vw, 26px);
-    font-weight: 730;
-    letter-spacing: -0.035em;
+    margin: 0 0 18px;
+    color: var(--ink);
+    font-size: clamp(19px, 2.2vw, 23px);
+    font-weight: 760;
+    letter-spacing: -0.03em;
+}
+
+.student-container h3 {
+    margin: 22px 0 12px;
+    color: var(--ink-soft);
+    font-size: 16px;
+    font-weight: 700;
 }
 
 .form-title {
-    margin-bottom: 24px !important;
-    padding-bottom: 16px;
+    margin-bottom: 22px !important;
+    padding-bottom: 14px;
     border-bottom: 1px solid var(--line);
+}
+
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.page-actions-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
 }
 
 form.student-form {
     display: block;
+    max-width: 760px;
     padding: 0;
     border: 0;
-    border-radius: 0;
     background: transparent;
     box-shadow: none;
 }
@@ -73,8 +93,9 @@ form.student-form br {
 }
 
 form.student-form label {
-    margin: 17px 0 7px;
-    color: #34445f;
+    display: block;
+    margin: 15px 0 6px;
+    color: var(--ink-soft);
     font-size: 13px;
     font-weight: 650;
 }
@@ -84,24 +105,29 @@ form.student-form select,
 form.student-form textarea {
     display: block;
     width: 100%;
-    min-height: 45px;
-    margin: 0 0 15px;
-    padding: 10px 12px;
-    border: 1px solid #d6e0ed;
-    border-radius: 9px;
+    min-height: 44px;
+    margin: 0 0 12px;
+    padding: 10px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
     outline: none;
-    background: #fbfcff;
+    background: #f8fafc;
     color: var(--ink);
     font: inherit;
     font-size: 14px;
     transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
 }
 
+form.student-form input[readonly] {
+    background: #f1f5f9;
+    color: var(--muted);
+}
+
 form.student-form input:focus,
 form.student-form select:focus,
 form.student-form textarea:focus {
     border-color: var(--primary);
-    background: #fff;
+    background: #ffffff;
     box-shadow: 0 0 0 4px var(--focus);
 }
 
@@ -110,40 +136,49 @@ form.student-form textarea {
     resize: vertical;
 }
 
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+
 form.student-form button,
 .add-button,
 .back-button {
     display: inline-flex;
-    min-height: 42px;
+    min-height: 41px;
     align-items: center;
     justify-content: center;
-    padding: 10px 17px;
+    padding: 9px 17px;
     border: 0;
-    border-radius: 9px;
-    background: linear-gradient(135deg, #4669e5, #2e4fc5);
+    border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #3b82f6);
     color: #fff;
     cursor: pointer;
     font: inherit;
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
-    transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
-}
-
-form.student-form button {
-    margin-top: 8px;
+    transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
 }
 
 form.student-form button:hover,
 .add-button:hover,
 .back-button:hover {
     transform: translateY(-1px);
-    background: var(--primary-dark);
-    box-shadow: 0 8px 18px rgba(54, 88, 212, 0.2);
+    box-shadow: 0 8px 18px rgba(79, 70, 229, 0.24);
+    filter: brightness(1.04);
 }
 
-.add-button {
-    margin: 0 0 18px;
+.back-button {
+    background: #475569;
+}
+
+.back-button:hover {
+    background: #334155;
+    box-shadow: 0 8px 18px rgba(51, 65, 85, 0.2);
 }
 
 .table-wrapper {
@@ -155,7 +190,7 @@ form.student-form button:hover,
 
 .student-table {
     width: 100%;
-    min-width: 720px;
+    min-width: 680px;
     border-collapse: separate;
     border-spacing: 0;
     background: var(--surface);
@@ -164,29 +199,30 @@ form.student-form button:hover,
 .student-table th,
 .student-table td {
     padding: 13px 15px;
-    border-bottom: 1px solid #edf1f7;
+    border-bottom: 1px solid #f1f5f9;
     text-align: left;
     vertical-align: middle;
 }
 
 .student-table th {
-    background: #f3f6fd;
-    color: #354765;
+    background: #f8fafc;
+    color: #475569;
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.045em;
+    font-weight: 750;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     white-space: nowrap;
+    border-bottom: 1px solid var(--line);
 }
 
 .student-table td {
-    color: #4a5870;
-    font-size: 13px;
-    line-height: 1.55;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    line-height: 1.5;
 }
 
 .student-table tbody tr:hover {
-    background: #f8faff;
+    background: #f8fafc;
 }
 
 .student-table tbody tr:last-child td {
@@ -199,10 +235,13 @@ form.student-form button:hover,
     min-height: 32px;
     align-items: center;
     justify-content: center;
-    margin: 2px 3px 2px 0;
-    padding: 6px 10px;
-    border-radius: 7px;
+    margin: 2px 4px 2px 0;
+    padding: 6px 11px;
+    border: 0;
+    border-radius: 8px;
     color: #fff;
+    cursor: pointer;
+    font: inherit;
     font-size: 12px;
     font-weight: 650;
     text-decoration: none;
@@ -210,51 +249,64 @@ form.student-form button:hover,
 }
 
 .edit-button {
-    background: #4565d2;
+    background: #4f46e5;
+}
+
+.edit-button:hover {
+    background: #4338ca;
 }
 
 .delete-button,
 .confirm-delete-button {
-    background: #d44450;
-}
-
-.edit-button:hover {
-    background: #2947b6;
+    background: #dc2626;
 }
 
 .delete-button:hover,
 .confirm-delete-button:hover {
-    background: #b92f3b;
+    background: #b91c1c;
 }
 
 .success-message,
-.delete-success-message {
-    max-width: 720px;
-    margin: 0 auto 20px;
+.delete-success-message,
+.error-message,
+.info-message {
+    margin: 0 0 18px;
     padding: 13px 16px;
-    border: 1px solid #b8e4d2;
-    border-radius: 10px;
-    background: #ecfaf3;
-    color: #176348;
+    border: 1px solid transparent;
+    border-radius: 11px;
     font-size: 14px;
-    font-weight: 650;
+    font-weight: 600;
+    line-height: 1.5;
 }
 
-.delete-success-message {
-    border-color: #f1c5ca;
-    background: #fff1f2;
-    color: #a52e3a;
+.success-message {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+.delete-success-message,
+.error-message {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+.info-message {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1e40af;
 }
 
 .confirm-delete-button,
 .cancel-button {
     display: inline-flex;
-    min-height: 42px;
+    min-height: 41px;
     align-items: center;
     justify-content: center;
-    padding: 10px 16px;
+    padding: 9px 17px;
     border: 0;
-    border-radius: 9px;
+    border-radius: 10px;
     color: #fff;
     cursor: pointer;
     font: inherit;
@@ -264,35 +316,34 @@ form.student-form button:hover,
 }
 
 .cancel-button {
-    margin-left: 8px;
-    background: #66758a;
+    background: #64748b;
 }
 
 .cancel-button:hover {
-    background: #4c5a6e;
+    background: #475569;
 }
 
 .student-container div.student-form {
     display: block;
     margin: 0 0 14px;
-    padding: 18px;
+    padding: 18px 20px;
     border: 1px solid var(--line);
-    border-left: 3px solid var(--primary);
-    border-radius: 11px;
-    background: #fbfcff;
+    border-left: 4px solid var(--primary);
+    border-radius: 12px;
+    background: #f8fafc;
 }
 
 .student-container div.student-form h3 {
     margin: 0 0 8px;
-    color: #263757;
-    font-size: 15px;
+    color: var(--ink);
+    font-size: 15.5px;
 }
 
 .student-container div.student-form p {
     margin: 0 0 10px;
-    color: #4a5870;
+    color: var(--ink-soft);
     font-size: 14px;
-    line-height: 1.7;
+    line-height: 1.65;
 }
 
 .student-container div.student-form small {
@@ -300,30 +351,27 @@ form.student-form button:hover,
     font-size: 12px;
 }
 
-@media (max-width: 700px) {
-    .student-container,
-    .main-content .student-container {
-        width: calc(100% - 24px);
-        margin: 18px auto;
-        padding: 19px;
-        border-radius: 14px;
-    }
+.admin-split-grid {
+    display: grid;
+    grid-template-columns: minmax(290px, 380px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
 
-    .main-content .student-container {
-        width: 100%;
-        margin: 14px 0;
-    }
-
-    .student-table {
-        min-width: 650px;
+@media (max-width: 980px) {
+    .admin-split-grid {
+        grid-template-columns: 1fr;
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
+@media (max-width: 700px) {
+    .student-container,
+    .main-content .student-container {
+        padding: 16px;
+        border-radius: 14px;
+    }
+
+    .student-table {
+        min-width: 620px;
     }
 }

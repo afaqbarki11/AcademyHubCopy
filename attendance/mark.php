@@ -109,21 +109,20 @@ if (isset($_POST['save_attendance']) && $selected_class) {
     }
 }
 
+$page_title = "AcademyHub - Mark Attendance";
+$topbar_title = "Mark Attendance";
+$topbar_subtitle = "Record daily student attendance by class";
+$base_path = "../";
+$active_nav = "attendance_mark";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mark Attendance - AcademyHub</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
     <div class="student-container">
-
-        <h2 class="form-title">Mark Attendance</h2>
+        <div class="page-actions">
+            <h2 style="margin: 0;">Mark Attendance</h2>
+            <a href="../admin/dashboard.php" class="back-button">Back to Dashboard</a>
+        </div>
 
         <?php if ($success) { ?>
             <div class="success-message">
@@ -132,7 +131,7 @@ if (isset($_POST['save_attendance']) && $selected_class) {
         <?php } ?>
 
         <?php if ($error) { ?>
-            <div class="delete-success-message">
+            <div class="error-message">
                 <?php echo htmlspecialchars($error); ?>
             </div>
         <?php } ?>
@@ -141,51 +140,32 @@ if (isset($_POST['save_attendance']) && $selected_class) {
             <?php echo csrf_input(); ?>
 
             <label>Select Class:</label>
-
             <select name="class_id" required>
                 <option value="">Select Class</option>
-
                 <?php while ($class = mysqli_fetch_assoc($class_query)) { ?>
-
                     <option value="<?php echo $class['id']; ?>"
                         <?php echo ($selected_class == $class['id']) ? 'selected' : ''; ?>>
-
                         <?php echo htmlspecialchars($class['class_name'] . " - " . $class['batch_name']); ?>
-
                     </option>
-
                 <?php } ?>
-
             </select>
 
             <label>Attendance Date:</label>
-
             <input type="date" name="attendance_date"
                 value="<?php echo htmlspecialchars($attendance_date); ?>" required>
 
-            <button type="submit" name="load_students">
-                Load Students
-            </button>
-
+            <button type="submit" name="load_students">Load Students</button>
         </form>
 
         <?php if ($student_query && mysqli_num_rows($student_query) > 0) { ?>
-
             <h3>Student Attendance</h3>
-
-            <form method="POST" class="student-form">
+            <form method="POST" class="student-form" style="max-width: 100%;">
                 <?php echo csrf_input(); ?>
-
-                <input type="hidden" name="class_id"
-                    value="<?php echo $selected_class; ?>">
-
-                <input type="hidden" name="attendance_date"
-                    value="<?php echo htmlspecialchars($attendance_date); ?>">
+                <input type="hidden" name="class_id" value="<?php echo $selected_class; ?>">
+                <input type="hidden" name="attendance_date" value="<?php echo htmlspecialchars($attendance_date); ?>">
 
                 <div class="table-wrapper">
-
                     <table class="student-table">
-
                         <thead>
                             <tr>
                                 <th>Student Code</th>
@@ -194,58 +174,34 @@ if (isset($_POST['save_attendance']) && $selected_class) {
                                 <th>Remarks</th>
                             </tr>
                         </thead>
-
                         <tbody>
-
                             <?php while ($student = mysqli_fetch_assoc($student_query)) { ?>
-
                                 <tr>
-
+                                    <td><?php echo htmlspecialchars($student['student_code']); ?></td>
+                                    <td><?php echo htmlspecialchars($student['name']); ?></td>
                                     <td>
-                                        <?php echo htmlspecialchars($student['student_code']); ?>
-                                    </td>
-
-                                    <td>
-                                        <?php echo htmlspecialchars($student['name']); ?>
-                                    </td>
-
-                                    <td>
-                                        <select name="status[<?php echo $student['id']; ?>]" required>
+                                        <select name="status[<?php echo $student['id']; ?>]" required style="margin:0;">
                                             <option value="Present">Present</option>
                                             <option value="Absent">Absent</option>
                                             <option value="Late">Late</option>
                                         </select>
                                     </td>
-
                                     <td>
-                                        <input type="text"
-                                            name="remarks[<?php echo $student['id']; ?>]"
-                                            placeholder="Optional remarks">
+                                        <input type="text" name="remarks[<?php echo $student['id']; ?>]" placeholder="Optional remarks" style="margin:0;">
                                     </td>
-
                                 </tr>
-
                             <?php } ?>
-
                         </tbody>
-
                     </table>
-
                 </div>
 
-                <button type="submit" name="save_attendance">
-                    Save Attendance
-                </button>
-
+                <div class="form-actions">
+                    <button type="submit" name="save_attendance">Save Attendance</button>
+                </div>
             </form>
-
         <?php } elseif (isset($_POST['load_students']) && !$error) { ?>
-
-            <p>No students found.</p>
-
+            <p class="info-message" style="margin-top: 16px;">No active students enrolled in this class yet. Enroll students from the Enrollments page first.</p>
         <?php } ?>
-
     </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

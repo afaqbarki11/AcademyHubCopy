@@ -28,28 +28,27 @@ $fee_query = mysqli_query($conn, "
     ORDER BY fees.id DESC
 ");
 
+$page_title = "AcademyHub - Fees";
+$topbar_title = "Fee Management";
+$topbar_subtitle = "Track student fee invoices, payments, and balances";
+$base_path = "../";
+$active_nav = "fees_view";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AcademyHub - Fees</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
     <div class="student-container">
-
-        <h2>Fee Management</h2>
-
-        <a href="add.php" class="add-button">+ Add New Fee</a>
+        <div class="page-actions">
+            <h2 style="margin: 0;">Fee Management</h2>
+            <div class="page-actions-group">
+                <a href="add.php" class="add-button">+ Add New Fee</a>
+                <a href="report.php" class="back-button">Fee Report</a>
+                <a href="../admin/dashboard.php" class="back-button">Back to Dashboard</a>
+            </div>
+        </div>
 
         <div class="table-wrapper">
-
             <table class="student-table">
-
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -65,62 +64,33 @@ $fee_query = mysqli_query($conn, "
                         <th>Actions</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
                     <?php if (mysqli_num_rows($fee_query) > 0) { ?>
-
                         <?php while ($fee = mysqli_fetch_assoc($fee_query)) { ?>
-
                             <tr>
-
                                 <td><?php echo $fee['id']; ?></td>
-
                                 <td><?php echo htmlspecialchars($fee['student_code']); ?></td>
-
                                 <td><?php echo htmlspecialchars($fee['name']); ?></td>
-
                                 <td><?php echo number_format($fee['amount'], 2); ?></td>
-
                                 <td><?php echo number_format($fee['paid_amount'], 2); ?></td>
-
-                                <td>
-                                    <?php echo number_format($fee['amount'] - $fee['paid_amount'], 2); ?>
-                                </td>
-
+                                <td><?php echo number_format($fee['amount'] - $fee['paid_amount'], 2); ?></td>
                                 <td><?php echo htmlspecialchars($fee['due_date']); ?></td>
-
                                 <td><?php echo htmlspecialchars($fee['payment_date'] ?? ''); ?></td>
-
                                 <td><?php echo htmlspecialchars($fee['status']); ?></td>
-
                                 <td><?php echo htmlspecialchars($fee['remarks'] ?? ''); ?></td>
-
                                 <td>
-                                    <a href="edit.php?id=<?php echo $fee['id']; ?>" class="edit-button">
-                                        Edit
-                                    </a>
+                                    <a href="edit.php?id=<?php echo $fee['id']; ?>" class="edit-button">Edit</a>
                                 </td>
-
                             </tr>
-
                         <?php } ?>
-
                     <?php } else { ?>
-
                         <tr>
                             <td colspan="11">No fee records found.</td>
                         </tr>
-
                     <?php } ?>
-
                 </tbody>
-
             </table>
-
         </div>
-
     </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

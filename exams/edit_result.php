@@ -148,123 +148,60 @@ $current_marks = $_POST['marks_obtained'] ?? $result_data['marks_obtained'];
 $current_grade = $_POST['grade'] ?? $result_data['grade'];
 $current_remarks = $_POST['remarks'] ?? $result_data['remarks'];
 
+$page_title = "AcademyHub - Edit Result";
+$topbar_title = "Edit Student Result";
+$topbar_subtitle = "Update student exam score and grade";
+$base_path = "../";
+$active_nav = "results_view";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Student Result</title>
-
-    <link rel="stylesheet" href="../assets/css/student.css">
-
-    <style>
-        .student-form {
-            display: block;
-        }
-
-        .student-form label {
-            display: block;
-            margin: 12px 0 6px;
-        }
-
-        .student-form input,
-        .student-form select,
-        .student-form textarea {
-            width: 100%;
-            display: block;
-            margin-bottom: 15px;
-        }
-    </style>
-</head>
-<body>
-
 <div class="student-container">
-
     <h2 class="form-title">Edit Student Result</h2>
 
     <?php if ($error): ?>
-        <p class="delete-success-message">
-            <?php echo htmlspecialchars($error); ?>
-        </p>
+        <div class="error-message"><?php echo htmlspecialchars($error); ?></div>
     <?php endif; ?>
 
     <form method="POST" class="student-form">
-       <?php echo csrf_input(); ?>
+        <?php echo csrf_input(); ?>
 
         <label>Select Exam</label>
-
         <select name="exam_id" required>
             <option value="">Select Exam</option>
-
             <?php while ($exam = mysqli_fetch_assoc($exam_query)): ?>
-
-                <option
-                    value="<?php echo $exam['id']; ?>"
-                    <?php echo ($current_exam == $exam['id']) ? 'selected' : ''; ?>
-                >
-                    <?php echo htmlspecialchars(
-                        $exam['exam_name'] . " (" . $exam['total_marks'] . " Marks)"
-                    ); ?>
+                <option value="<?php echo $exam['id']; ?>" <?php echo ($current_exam == $exam['id']) ? 'selected' : ''; ?>>
+                    <?php echo htmlspecialchars($exam['exam_name'] . " (" . $exam['total_marks'] . " Marks)"); ?>
                 </option>
-
             <?php endwhile; ?>
         </select>
 
         <label>Select Student</label>
-
         <select name="student_id" required>
             <option value="">Select Student</option>
-
             <?php while ($student = mysqli_fetch_assoc($student_query)): ?>
-
-                <option
-                    value="<?php echo $student['id']; ?>"
-                    <?php echo ($current_student == $student['id']) ? 'selected' : ''; ?>
-                >
-                    <?php echo htmlspecialchars(
-                        $student['student_code'] . " - " . $student['name']
-                    ); ?>
+                <option value="<?php echo $student['id']; ?>" <?php echo ($current_student == $student['id']) ? 'selected' : ''; ?>>
+                    <?php echo htmlspecialchars($student['student_code'] . " - " . $student['name']); ?>
                 </option>
-
             <?php endwhile; ?>
         </select>
 
         <label>Marks Obtained</label>
-
-        <input
-            type="number"
-            name="marks_obtained"
-            step="0.01"
-            min="0"
-            value="<?php echo htmlspecialchars($current_marks); ?>"
-            required
-        >
+        <input type="number" name="marks_obtained" step="0.01" min="0"
+               value="<?php echo htmlspecialchars($current_marks); ?>" required>
 
         <label>Grade</label>
-
-        <input
-            type="text"
-            name="grade"
-            value="<?php echo htmlspecialchars($current_grade ?? ''); ?>"
-        >
+        <input type="text" name="grade" value="<?php echo htmlspecialchars($current_grade ?? ''); ?>">
 
         <label>Remarks</label>
-
         <textarea name="remarks"><?php echo htmlspecialchars($current_remarks ?? ''); ?></textarea>
 
-        <button type="submit" class="add-button">
-            Update Result
-        </button>
-
-        <a href="view_results.php" class="cancel-button">
-            Cancel
-        </a>
-
+        <div class="form-actions">
+            <button type="submit" class="add-button">Update Result</button>
+            <a href="view_results.php" class="cancel-button">Cancel</a>
+        </div>
     </form>
-
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

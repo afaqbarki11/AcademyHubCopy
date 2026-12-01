@@ -59,65 +59,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 }
+$page_title = "AcademyHub - Delete Exam";
+$topbar_title = "Delete Exam";
+$topbar_subtitle = "Confirm exam deletion";
+$base_path = "../";
+$active_nav = "exams_view";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delete Exam</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
 <div class="student-container">
+    <h2 class="form-title">Delete Exam</h2>
 
-    <div class="student-form">
+    <?php if ($error !== ''): ?>
+        <div class="error-message"><?php echo htmlspecialchars($error); ?></div>
+        <a href="view_exams.php" class="back-button">Back to Exams</a>
+    <?php else: ?>
+        <p>Are you sure you want to delete this exam?</p>
+        <h3><?php echo htmlspecialchars($exam['exam_name']); ?></h3>
 
-        <h2 class="form-title">Delete Exam</h2>
-
-        <?php if ($error !== ''): ?>
-
-            <p class="delete-success-message">
-                <?php echo htmlspecialchars($error); ?>
-            </p>
-
-            <a href="view_exams.php" class="back-button">Back to Exams</a>
-
-        <?php else: ?>
-
-            <p>
-                Are you sure you want to delete this exam?
-            </p>
-
-            <h3>
-                <?php echo htmlspecialchars($exam['exam_name']); ?>
-            </h3>
-
-            <br>
-
-            <form method="POST">
-               <?php echo csrf_input(); ?>
-
-                <input type="hidden" name="exam_id"
-                       value="<?php echo $exam_id; ?>">
-
-                <button type="submit" class="confirm-delete-button">
-                    Confirm Delete
-                </button>
-
-                <a href="view_exams.php" class="cancel-button">
-                    Cancel
-                </a>
-
-            </form>
-
-        <?php endif; ?>
-
-    </div>
-
+        <form method="POST" class="form-actions">
+            <?php echo csrf_input(); ?>
+            <input type="hidden" name="exam_id" value="<?php echo $exam_id; ?>">
+            <button type="submit" class="confirm-delete-button">Confirm Delete</button>
+            <a href="view_exams.php" class="cancel-button">Cancel</a>
+        </form>
+    <?php endif; ?>
 </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>

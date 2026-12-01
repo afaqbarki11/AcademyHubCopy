@@ -94,30 +94,22 @@ $student_query = mysqli_query($conn, "
     ORDER BY users.name ASC
 ");
 
+$page_title = "AcademyHub - Edit Fee";
+$topbar_title = "Edit Fee Record";
+$topbar_subtitle = "Update student fee amounts and payment status";
+$base_path = "../";
+$active_nav = "fees_view";
+
+require_once "../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Fee - AcademyHub</title>
-    <link rel="stylesheet" href="../assets/css/student.css">
-</head>
-<body>
-
     <div class="student-container">
-
         <?php if (isset($success)) { ?>
-            <div class="success-message">
-                <?php echo $success; ?>
-            </div>
+            <div class="success-message"><?php echo htmlspecialchars($success); ?></div>
         <?php } ?>
 
         <?php if (isset($error)) { ?>
-            <div class="delete-success-message">
-                <?php echo htmlspecialchars($error); ?>
-            </div>
+            <div class="error-message"><?php echo htmlspecialchars($error); ?></div>
         <?php } ?>
 
         <h2 class="form-title">Edit Fee</h2>
@@ -126,55 +118,39 @@ $student_query = mysqli_query($conn, "
             <?php echo csrf_input(); ?>
 
             <label>Select Student:</label>
-
             <select name="student_id" required>
-
                 <?php while ($student = mysqli_fetch_assoc($student_query)) { ?>
-
                     <option value="<?php echo $student['id']; ?>"
-                        <?php echo (
-                            (isset($_POST['student_id']) ? $_POST['student_id'] : $fee['student_id']) == $student['id']
-                        ) ? 'selected' : ''; ?>>
-
+                        <?php echo ((isset($_POST['student_id']) ? $_POST['student_id'] : $fee['student_id']) == $student['id']) ? 'selected' : ''; ?>>
                         <?php echo htmlspecialchars($student['name'] . " (" . $student['student_code'] . ")"); ?>
-
                     </option>
-
                 <?php } ?>
-
             </select>
 
             <label>Total Fee Amount:</label>
-
             <input type="number" name="amount" step="0.01" min="0.01"
                 value="<?php echo htmlspecialchars($_POST['amount'] ?? $fee['amount']); ?>" required>
 
             <label>Paid Amount:</label>
-
             <input type="number" name="paid_amount" step="0.01" min="0"
                 value="<?php echo htmlspecialchars($_POST['paid_amount'] ?? $fee['paid_amount']); ?>" required>
 
             <label>Due Date:</label>
-
             <input type="date" name="due_date"
                 value="<?php echo htmlspecialchars($_POST['due_date'] ?? $fee['due_date']); ?>" required>
 
             <label>Payment Date:</label>
-
             <input type="date" name="payment_date"
                 value="<?php echo htmlspecialchars($_POST['payment_date'] ?? $fee['payment_date'] ?? ''); ?>">
 
             <label>Remarks:</label>
-
             <textarea name="remarks"><?php echo htmlspecialchars($_POST['remarks'] ?? $fee['remarks'] ?? ''); ?></textarea>
 
-            <button type="submit" name="update_fee">
-                Update Fee
-            </button>
-
+            <div class="form-actions">
+                <button type="submit" name="update_fee">Update Fee</button>
+                <a href="view.php" class="back-button">Back to Fees</a>
+            </div>
         </form>
-
     </div>
 
-</body>
-</html>
+<?php require_once "../includes/footer.php"; ?>
