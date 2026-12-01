@@ -1,0 +1,329 @@
+:root {
+    --ink: #17243b;
+    --muted: #64748b;
+    --primary: #3658d4;
+    --primary-dark: #2947b6;
+    --line: #e2e9f3;
+    --surface: #ffffff;
+    --focus: rgba(54, 88, 212, 0.16);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    display: flow-root;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    background: #f3f6fb;
+    color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.student-container {
+    width: min(1360px, calc(100% - 48px));
+    margin: 32px auto;
+    padding: clamp(20px, 3vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    background: var(--surface);
+    box-shadow: 0 9px 28px rgba(31, 51, 91, 0.055);
+}
+
+.main-content .student-container {
+    width: 100%;
+    margin: 16px 0;
+}
+
+.student-container:has(> form.student-form) {
+    max-width: 900px;
+}
+
+.student-container > form:not(.student-form) {
+    max-width: 560px;
+}
+
+.student-container h2 {
+    margin: 0 0 22px;
+    color: #263757;
+    font-size: clamp(20px, 2.8vw, 26px);
+    font-weight: 730;
+    letter-spacing: -0.035em;
+}
+
+.form-title {
+    margin-bottom: 24px !important;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+form.student-form {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+form.student-form br {
+    display: none;
+}
+
+form.student-form label {
+    margin: 17px 0 7px;
+    color: #34445f;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+form.student-form input:not([type="hidden"]),
+form.student-form select,
+form.student-form textarea {
+    display: block;
+    width: 100%;
+    min-height: 45px;
+    margin: 0 0 15px;
+    padding: 10px 12px;
+    border: 1px solid #d6e0ed;
+    border-radius: 9px;
+    outline: none;
+    background: #fbfcff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+form.student-form input:focus,
+form.student-form select:focus,
+form.student-form textarea:focus {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 4px var(--focus);
+}
+
+form.student-form textarea {
+    min-height: 96px;
+    resize: vertical;
+}
+
+form.student-form button,
+.add-button,
+.back-button {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 17px;
+    border: 0;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #4669e5, #2e4fc5);
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+form.student-form button {
+    margin-top: 8px;
+}
+
+form.student-form button:hover,
+.add-button:hover,
+.back-button:hover {
+    transform: translateY(-1px);
+    background: var(--primary-dark);
+    box-shadow: 0 8px 18px rgba(54, 88, 212, 0.2);
+}
+
+.add-button {
+    margin: 0 0 18px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.student-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--surface);
+}
+
+.student-table th,
+.student-table td {
+    padding: 13px 15px;
+    border-bottom: 1px solid #edf1f7;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.student-table th {
+    background: #f3f6fd;
+    color: #354765;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.student-table td {
+    color: #4a5870;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.student-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.student-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.edit-button,
+.delete-button {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    justify-content: center;
+    margin: 2px 3px 2px 0;
+    padding: 6px 10px;
+    border-radius: 7px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.edit-button {
+    background: #4565d2;
+}
+
+.delete-button,
+.confirm-delete-button {
+    background: #d44450;
+}
+
+.edit-button:hover {
+    background: #2947b6;
+}
+
+.delete-button:hover,
+.confirm-delete-button:hover {
+    background: #b92f3b;
+}
+
+.success-message,
+.delete-success-message {
+    max-width: 720px;
+    margin: 0 auto 20px;
+    padding: 13px 16px;
+    border: 1px solid #b8e4d2;
+    border-radius: 10px;
+    background: #ecfaf3;
+    color: #176348;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.delete-success-message {
+    border-color: #f1c5ca;
+    background: #fff1f2;
+    color: #a52e3a;
+}
+
+.confirm-delete-button,
+.cancel-button {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 9px;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.cancel-button {
+    margin-left: 8px;
+    background: #66758a;
+}
+
+.cancel-button:hover {
+    background: #4c5a6e;
+}
+
+.student-container div.student-form {
+    display: block;
+    margin: 0 0 14px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--primary);
+    border-radius: 11px;
+    background: #fbfcff;
+}
+
+.student-container div.student-form h3 {
+    margin: 0 0 8px;
+    color: #263757;
+    font-size: 15px;
+}
+
+.student-container div.student-form p {
+    margin: 0 0 10px;
+    color: #4a5870;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.student-container div.student-form small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .student-container,
+    .main-content .student-container {
+        width: calc(100% - 24px);
+        margin: 18px auto;
+        padding: 19px;
+        border-radius: 14px;
+    }
+
+    .main-content .student-container {
+        width: 100%;
+        margin: 14px 0;
+    }
+
+    .student-table {
+        min-width: 650px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
