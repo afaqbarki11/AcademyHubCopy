@@ -23,22 +23,30 @@ $teacher = mysqli_fetch_assoc($teacher_query);
 
 $teacher_id = $teacher['id'] ?? 0;
 
-// Count assigned classes
+// Count assigned classes and sections separately
 $class_query = mysqli_query($conn, "
-    SELECT COUNT(*) AS total
-    FROM classes
+    SELECT COUNT(DISTINCT class_id) AS total
+    FROM sections
     WHERE teacher_id = $teacher_id
 ");
 
 $class_data = mysqli_fetch_assoc($class_query);
 $total_classes = $class_data['total'] ?? 0;
 
+$section_query = mysqli_query($conn, "
+    SELECT COUNT(*) AS total
+    FROM sections
+    WHERE teacher_id = $teacher_id
+");
+$section_data = mysqli_fetch_assoc($section_query);
+$total_sections = $section_data['total'] ?? 0;
+
 // Count students in assigned classes
 $student_query = mysqli_query($conn, "
     SELECT COUNT(DISTINCT enrollments.student_id) AS total
     FROM enrollments
-    INNER JOIN classes ON enrollments.class_id = classes.id
-    WHERE classes.teacher_id = $teacher_id
+    INNER JOIN sections ON enrollments.section_id = sections.id
+    WHERE sections.teacher_id = $teacher_id
     AND enrollments.status = 'Active'
 ");
 
@@ -50,7 +58,7 @@ $exam_query = mysqli_query($conn, "
     SELECT COUNT(*) AS total
     FROM exams
     WHERE class_id IN (
-        SELECT id FROM classes WHERE teacher_id = $teacher_id
+        SELECT class_id FROM sections WHERE teacher_id = $teacher_id
     )
 ");
 
@@ -71,6 +79,11 @@ require_once "../includes/header.php";
                 <p><?php echo $total_classes; ?></p>
             </div>
 
+            <div class="dashboard-card card-amber">
+                <h3>My Sections</h3>
+                <p><?php echo $total_sections; ?></p>
+            </div>
+
             <div class="dashboard-card card-sky">
                 <h3>My Students</h3>
                 <p><?php echo $total_students; ?></p>
@@ -87,7 +100,7 @@ require_once "../includes/header.php";
             <div class="quick-actions-grid">
                 <a href="classes.php" class="quick-action-tile">
                     <strong>My Classes</strong>
-                    <span>View your assigned batches</span>
+                    <span>View your assigned classes and sections</span>
                 </a>
                 <a href="students.php" class="quick-action-tile">
                     <strong>My Students</strong>

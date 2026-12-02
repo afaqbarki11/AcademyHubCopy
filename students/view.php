@@ -14,7 +14,19 @@ $student_query = mysqli_query($conn, "
         users.email,
         students.phone,
         students.gender,
-        students.admission_date
+        students.admission_date,
+        COALESCE((
+            SELECT GROUP_CONCAT(
+                DISTINCT CONCAT(classes.class_name, ' - ', sections.section_name)
+                ORDER BY classes.class_name, sections.section_name
+                SEPARATOR ', '
+            )
+            FROM enrollments
+            INNER JOIN classes ON enrollments.class_id = classes.id
+            INNER JOIN sections ON enrollments.section_id = sections.id
+            WHERE enrollments.student_id = students.id
+            AND enrollments.status = 'Active'
+        ), 'Unassigned') AS assigned_classes
     FROM students
     INNER JOIN users ON students.user_id = users.id
     ORDER BY students.id DESC
@@ -49,6 +61,7 @@ require_once "../includes/header.php";
                         <th>Phone</th>
                         <th>Gender</th>
                         <th>Admission Date</th>
+                        <th>Assigned Classes</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -63,7 +76,9 @@ require_once "../includes/header.php";
                                 <td><?php echo htmlspecialchars($student['phone'] ?? ''); ?></td>
                                 <td><?php echo htmlspecialchars($student['gender'] ?? ''); ?></td>
                                 <td><?php echo htmlspecialchars($student['admission_date'] ?? ''); ?></td>
+                                <td><?php echo htmlspecialchars($student['assigned_classes']); ?></td>
                                 <td>
+                                    <a href="../enrollments/add.php?student_id=<?php echo (int) $student['id']; ?>" class="add-button">Assign Class</a>
                                     <a href="edit.php?id=<?php echo (int) $student['id']; ?>" class="edit-button">Edit</a>
                                     <a href="delete.php?id=<?php echo (int) $student['id']; ?>" class="delete-button">Delete</a>
                                 </td>
@@ -71,7 +86,7 @@ require_once "../includes/header.php";
                         <?php } ?>
                     <?php } else { ?>
                         <tr>
-                            <td colspan="8">No students found.</td>
+                            <td colspan="9">No students found.</td>
                         </tr>
                     <?php } ?>
                 </tbody>

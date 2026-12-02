@@ -11,36 +11,38 @@ require_once "../config/db_connect.php";
 
 $user_id = (int) $_SESSION['user_id'];
 
-// Get teacher ID
 $teacher_query = mysqli_prepare($conn, "
     SELECT id
     FROM teachers
     WHERE user_id = ?
 ");
-
 mysqli_stmt_bind_param($teacher_query, "i", $user_id);
 mysqli_stmt_execute($teacher_query);
-
-$teacher_result = mysqli_stmt_get_result($teacher_query);
-$teacher = mysqli_fetch_assoc($teacher_result);
-
+$teacher = mysqli_fetch_assoc(mysqli_stmt_get_result($teacher_query));
+mysqli_stmt_close($teacher_query);
 $teacher_id = (int) ($teacher['id'] ?? 0);
 
-// Get assigned classes
 $class_query = mysqli_prepare($conn, "
-    SELECT id, class_name
-    FROM classes
-    WHERE teacher_id = ?
-    ORDER BY class_name ASC
+    SELECT
+        sections.id AS section_id,
+        classes.class_name,
+        sections.section_name,
+        COUNT(DISTINCT CASE
+            WHEN enrollments.status = 'Active' THEN enrollments.student_id
+        END) AS active_student_count
+    FROM sections
+    INNER JOIN classes ON sections.class_id = classes.id
+    LEFT JOIN enrollments ON enrollments.section_id = sections.id
+    WHERE sections.teacher_id = ?
+    GROUP BY sections.id, classes.class_name, sections.section_name
+    ORDER BY classes.class_name ASC, sections.section_name ASC
 ");
-
 mysqli_stmt_bind_param($class_query, "i", $teacher_id);
 mysqli_stmt_execute($class_query);
-
 $classes = mysqli_stmt_get_result($class_query);
 $page_title = "AcademyHub - My Classes";
 $topbar_title = "My Classes";
-$topbar_subtitle = "Classes assigned to your teaching schedule";
+$topbar_subtitle = "Classes and sections assigned to you";
 $base_path = "../";
 $active_nav = "classes";
 
@@ -59,6 +61,9 @@ require_once "../includes/header.php";
                         <tr>
                             <th>#</th>
                             <th>Class Name</th>
+                            <th>Section</th>
+                            <th>Active Students</th>
+                            <th>Students</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -68,11 +73,16 @@ require_once "../includes/header.php";
                                 <tr>
                                     <td><?php echo $count++; ?></td>
                                     <td><?php echo htmlspecialchars($class['class_name']); ?></td>
+                                    <td><a href="students.php?section_id=<?php echo (int) $class['section_id']; ?>" class="edit-button"><?php echo htmlspecialchars($class['section_name']); ?></a></td>
+                                    <td><?php echo (int) $class['active_student_count']; ?></td>
+                                    <td>
+                                        <a href="students.php?section_id=<?php echo (int) $class['section_id']; ?>" class="edit-button">View Students</a>
+                                    </td>
                                 </tr>
                             <?php endwhile; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="2">No classes assigned yet.</td>
+                                <td colspan="5">No classes assigned yet.</td>
                             </tr>
                         <?php endif; ?>
                     </tbody>

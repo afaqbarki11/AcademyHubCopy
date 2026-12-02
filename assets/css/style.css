@@ -53,24 +53,7 @@ body {
 }
 
 .auth-brand {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-}
-
-.auth-logo {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
-    color: #fff;
-    display: grid;
-    place-items: center;
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    box-shadow: 0 12px 24px rgba(79, 70, 229, 0.25);
+    text-align: center;
 }
 
 .auth-brand h1 {

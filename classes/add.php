@@ -9,49 +9,37 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 $success = false;
 $error = "";
-
-$teachers_query = mysqli_query($conn, "
-    SELECT teachers.id, teachers.teacher_code, users.name
-    FROM teachers
-    INNER JOIN users ON teachers.user_id = users.id
-    ORDER BY users.name ASC
-");
+$new_class_id = 0;
 
 if (isset($_POST['add_class'])) {
     $class_name = trim($_POST['class_name'] ?? '');
-    $batch_name = trim($_POST['batch_name'] ?? '');
     $description = trim($_POST['description'] ?? '');
     $start_date = !empty($_POST['start_date']) ? $_POST['start_date'] : null;
     $end_date = !empty($_POST['end_date']) ? $_POST['end_date'] : null;
-    $teacher_id = filter_input(INPUT_POST, 'teacher_id', FILTER_VALIDATE_INT);
-    $teacher_id = $teacher_id ?: null;
 
-    if ($class_name === '' || $batch_name === '') {
-        $error = "Class Name and Batch Name are required.";
+    if ($class_name === '') {
+        $error = "Class Name is required.";
     } else {
         try {
             $query = mysqli_prepare($conn, "
                 INSERT INTO classes (
                     class_name,
-                    batch_name,
                     description,
                     start_date,
-                    end_date,
-                    teacher_id
+                    end_date
                 )
-                VALUES (?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?)
             ");
             mysqli_stmt_bind_param(
                 $query,
-                "sssssi",
+                "ssss",
                 $class_name,
-                $batch_name,
                 $description,
                 $start_date,
-                $end_date,
-                $teacher_id
+                $end_date
             );
             mysqli_stmt_execute($query);
+            $new_class_id = mysqli_insert_id($conn);
             mysqli_stmt_close($query);
             $success = true;
         } catch (Throwable $e) {
@@ -62,7 +50,7 @@ if (isset($_POST['add_class'])) {
 
 $page_title = "AcademyHub - Add Class";
 $topbar_title = "Add New Class";
-$topbar_subtitle = "Create a class batch and optionally assign a teacher";
+$topbar_subtitle = "Create a class, then add its sections and assign teachers";
 $base_path = "../";
 $active_nav = "classes";
 
@@ -71,7 +59,10 @@ require_once "../includes/header.php";
 
     <div class="student-container">
         <?php if ($success): ?>
-            <div class="success-message">Class added successfully!</div>
+            <div class="success-message">
+                Class added successfully.
+                <a href="sections.php?class_id=<?php echo $new_class_id; ?>">Add its sections and teachers</a>
+            </div>
         <?php endif; ?>
         <?php if ($error !== ""): ?>
             <div class="error-message"><?php echo htmlspecialchars($error); ?></div>
@@ -82,21 +73,8 @@ require_once "../includes/header.php";
         <form method="POST" action="" class="student-form">
             <?php echo csrf_input(); ?>
 
-            <label>Class Name:</label>
-            <input type="text" name="class_name" required>
-
-            <label>Batch Name:</label>
-            <input type="text" name="batch_name" required>
-
-            <label>Assigned Teacher:</label>
-            <select name="teacher_id">
-                <option value="">Unassigned</option>
-                <?php while ($teacher = mysqli_fetch_assoc($teachers_query)): ?>
-                    <option value="<?php echo (int) $teacher['id']; ?>">
-                        <?php echo htmlspecialchars($teacher['name'] . ' (' . $teacher['teacher_code'] . ')'); ?>
-                    </option>
-                <?php endwhile; ?>
-            </select>
+            <label for="class_name">Class Name:</label>
+            <input type="text" id="class_name" name="class_name" placeholder="e.g. Class 1" required>
 
             <label>Description:</label>
             <textarea name="description"></textarea>

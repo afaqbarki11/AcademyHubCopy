@@ -22,35 +22,66 @@ $teacher_query = mysqli_prepare($conn, "
 mysqli_stmt_bind_param($teacher_query, "i", $user_id);
 mysqli_stmt_execute($teacher_query);
 
-$teacher_result = mysqli_stmt_get_result($teacher_query);
-$teacher = mysqli_fetch_assoc($teacher_result);
-
+$teacher = mysqli_fetch_assoc(mysqli_stmt_get_result($teacher_query));
+mysqli_stmt_close($teacher_query);
 $teacher_id = (int) ($teacher['id'] ?? 0);
 
-// Get students from teacher's assigned classes
+$section_id = null;
+$selected_section = null;
+$section_error = '';
+if (isset($_GET['section_id'])) {
+    $requested_section_id = filter_input(INPUT_GET, 'section_id', FILTER_VALIDATE_INT);
+    if (!$requested_section_id || $requested_section_id < 1) {
+        $section_error = 'Invalid section selection.';
+    } else {
+        $section_access_query = mysqli_prepare($conn, "
+            SELECT classes.class_name, sections.section_name
+            FROM sections
+            INNER JOIN classes ON sections.class_id = classes.id
+            WHERE sections.id = ? AND sections.teacher_id = ?
+        ");
+        mysqli_stmt_bind_param($section_access_query, "ii", $requested_section_id, $teacher_id);
+        mysqli_stmt_execute($section_access_query);
+        $selected_section = mysqli_fetch_assoc(mysqli_stmt_get_result($section_access_query));
+        mysqli_stmt_close($section_access_query);
+
+        if ($selected_section) {
+            $section_id = (int) $requested_section_id;
+        } else {
+            $section_error = 'This section is not assigned to your account.';
+        }
+    }
+}
+
+$section_filter_id = $section_error !== '' ? -1 : ($section_id ?? 0);
 $student_query = mysqli_prepare($conn, "
-    SELECT DISTINCT
+    SELECT
         students.id,
         students.student_code,
         users.name,
         users.email,
-        classes.class_name
+        classes.class_name,
+        sections.section_name
     FROM enrollments
     INNER JOIN students ON enrollments.student_id = students.id
     INNER JOIN users ON students.user_id = users.id
     INNER JOIN classes ON enrollments.class_id = classes.id
-    WHERE classes.teacher_id = ?
+    INNER JOIN sections ON enrollments.section_id = sections.id
+    WHERE sections.teacher_id = ?
     AND enrollments.status = 'Active'
-    ORDER BY users.name ASC
+    AND (? = 0 OR sections.id = ?)
+    ORDER BY classes.class_name ASC, sections.section_name ASC, users.name ASC
 ");
 
-mysqli_stmt_bind_param($student_query, "i", $teacher_id);
+mysqli_stmt_bind_param($student_query, "iii", $teacher_id, $section_filter_id, $section_filter_id);
 mysqli_stmt_execute($student_query);
 
 $students = mysqli_stmt_get_result($student_query);
 $page_title = "AcademyHub - My Students";
 $topbar_title = "My Students";
-$topbar_subtitle = "Active students enrolled in your assigned classes";
+$topbar_subtitle = $selected_section
+    ? 'Active students in ' . $selected_section['class_name'] . ' - ' . $selected_section['section_name']
+    : 'Active students enrolled in your assigned sections';
 $base_path = "../";
 $active_nav = "students";
 
@@ -59,9 +90,22 @@ require_once "../includes/header.php";
 
         <div class="student-container">
             <div class="page-actions">
-                <h2 style="margin: 0;">Students in My Classes</h2>
-                <a href="dashboard.php" class="back-button">Back to Dashboard</a>
+                <h2 style="margin: 0;">
+                    <?php echo $selected_section
+                        ? 'Students in ' . htmlspecialchars($selected_section['class_name'] . ' - ' . $selected_section['section_name'])
+                        : 'Students in My Sections'; ?>
+                </h2>
+                <div class="page-actions-group">
+                    <?php if ($section_id !== null): ?>
+                        <a href="students.php" class="back-button">All My Students</a>
+                    <?php endif; ?>
+                    <a href="dashboard.php" class="back-button">Back to Dashboard</a>
+                </div>
             </div>
+
+            <?php if ($section_error !== ''): ?>
+                <div class="error-message"><?php echo htmlspecialchars($section_error); ?></div>
+            <?php endif; ?>
 
             <div class="table-wrapper">
                 <table class="student-table">
@@ -72,6 +116,7 @@ require_once "../includes/header.php";
                             <th>Student Name</th>
                             <th>Email</th>
                             <th>Class</th>
+                            <th>Section</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -84,11 +129,18 @@ require_once "../includes/header.php";
                                     <td><?php echo htmlspecialchars($student['name']); ?></td>
                                     <td><?php echo htmlspecialchars($student['email']); ?></td>
                                     <td><?php echo htmlspecialchars($student['class_name']); ?></td>
+                                    <td><?php echo htmlspecialchars($student['section_name']); ?></td>
                                 </tr>
                             <?php endwhile; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="5">No students found in your assigned classes.</td>
+                                <td colspan="6">
+                                    <?php echo $section_error !== ''
+                                        ? 'No students are available for this section.'
+                                        : ($section_id !== null
+                                            ? 'No active students are enrolled in this section.'
+                                            : 'No students found in your assigned classes.'); ?>
+                                </td>
                             </tr>
                         <?php endif; ?>
                     </tbody>

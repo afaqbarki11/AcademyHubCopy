@@ -15,20 +15,30 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $success = "";
 $error = "";
 
-$class_query = mysqli_query($conn, "
-    SELECT id, class_name, batch_name
-    FROM classes
-    ORDER BY class_name ASC
+$section_query = mysqli_query($conn, "
+    SELECT sections.id, sections.section_name, classes.class_name
+    FROM sections
+    INNER JOIN classes ON sections.class_id = classes.id
+    ORDER BY classes.class_name ASC, sections.section_name ASC
 ");
 
-$selected_class = filter_input(INPUT_POST, 'class_id', FILTER_VALIDATE_INT);
+$selected_section = filter_input(INPUT_POST, 'section_id', FILTER_VALIDATE_INT);
 $attendance_date = $_POST['attendance_date'] ?? date('Y-m-d');
+$class_id = 0;
+if ($selected_section && $selected_section > 0) {
+    $section_class_query = mysqli_prepare($conn, "SELECT class_id FROM sections WHERE id = ?");
+    mysqli_stmt_bind_param($section_class_query, "i", $selected_section);
+    mysqli_stmt_execute($section_class_query);
+    $section_class = mysqli_fetch_assoc(mysqli_stmt_get_result($section_class_query));
+    mysqli_stmt_close($section_class_query);
+    $class_id = (int) ($section_class['class_id'] ?? 0);
+}
 
 $student_query = null;
 
 if (isset($_POST['load_students']) || isset($_POST['save_attendance'])) {
 
-    if ($selected_class) {
+    if ($selected_section && $class_id > 0) {
 
         $student_query = mysqli_prepare($conn, "
             SELECT students.id, students.student_code, users.name
@@ -37,20 +47,20 @@ if (isset($_POST['load_students']) || isset($_POST['save_attendance'])) {
             INNER JOIN enrollments
                 ON enrollments.student_id = students.id
                 AND enrollments.status = 'Active'
-            WHERE enrollments.class_id = ?
+            WHERE enrollments.section_id = ?
             ORDER BY users.name ASC
         ");
 
-        mysqli_stmt_bind_param($student_query, "i", $selected_class);
+        mysqli_stmt_bind_param($student_query, "i", $selected_section);
         mysqli_stmt_execute($student_query);
         $student_query = mysqli_stmt_get_result($student_query);
 
     } else {
-        $error = "Please select a class.";
+        $error = "Please select a valid class section.";
     }
 }
 
-if (isset($_POST['save_attendance']) && $selected_class) {
+if (isset($_POST['save_attendance']) && $selected_section && $class_id > 0) {
 
     $statuses = $_POST['status'] ?? [];
     $remarks = $_POST['remarks'] ?? [];
@@ -68,6 +78,12 @@ if (isset($_POST['save_attendance']) && $selected_class) {
                 (student_id, class_id, attendance_date, status, remarks)
                 VALUES (?, ?, ?, ?, ?)
             ");
+            $enrollment_check = mysqli_prepare($conn, "
+                SELECT id
+                FROM enrollments
+                WHERE student_id = ? AND section_id = ? AND status = 'Active'
+                LIMIT 1
+            ");
 
             foreach ($statuses as $student_id => $status) {
 
@@ -75,14 +91,22 @@ if (isset($_POST['save_attendance']) && $selected_class) {
                     throw new Exception("Invalid attendance status.");
                 }
 
-                $student_id = (int) $student_id;
+                $student_id = filter_var($student_id, FILTER_VALIDATE_INT);
+                if (!$student_id || $student_id < 1) {
+                    throw new Exception("Invalid student selection.");
+                }
                 $student_remarks = trim($remarks[$student_id] ?? '');
+                mysqli_stmt_bind_param($enrollment_check, "ii", $student_id, $selected_section);
+                mysqli_stmt_execute($enrollment_check);
+                if (mysqli_num_rows(mysqli_stmt_get_result($enrollment_check)) !== 1) {
+                    throw new Exception("A student is not enrolled in the selected section.");
+                }
 
                 mysqli_stmt_bind_param(
                     $insert_query,
                     "iisss",
                     $student_id,
-                    $selected_class,
+                    $class_id,
                     $attendance_date,
                     $status,
                     $student_remarks
@@ -91,6 +115,8 @@ if (isset($_POST['save_attendance']) && $selected_class) {
                 mysqli_stmt_execute($insert_query);
             }
 
+            mysqli_stmt_close($enrollment_check);
+            mysqli_stmt_close($insert_query);
             mysqli_commit($conn);
 
             $success = "Attendance marked successfully!";
@@ -111,7 +137,7 @@ if (isset($_POST['save_attendance']) && $selected_class) {
 
 $page_title = "AcademyHub - Mark Attendance";
 $topbar_title = "Mark Attendance";
-$topbar_subtitle = "Record daily student attendance by class";
+$topbar_subtitle = "Record daily student attendance by class section";
 $base_path = "../";
 $active_nav = "attendance_mark";
 
@@ -139,13 +165,13 @@ require_once "../includes/header.php";
         <form method="POST" class="student-form">
             <?php echo csrf_input(); ?>
 
-            <label>Select Class:</label>
-            <select name="class_id" required>
-                <option value="">Select Class</option>
-                <?php while ($class = mysqli_fetch_assoc($class_query)) { ?>
-                    <option value="<?php echo $class['id']; ?>"
-                        <?php echo ($selected_class == $class['id']) ? 'selected' : ''; ?>>
-                        <?php echo htmlspecialchars($class['class_name'] . " - " . $class['batch_name']); ?>
+            <label>Select Class and Section:</label>
+            <select name="section_id" required>
+                <option value="">Select Class and Section</option>
+                <?php while ($section = mysqli_fetch_assoc($section_query)) { ?>
+                    <option value="<?php echo $section['id']; ?>"
+                        <?php echo ($selected_section == $section['id']) ? 'selected' : ''; ?>>
+                        <?php echo htmlspecialchars($section['class_name'] . " - " . $section['section_name']); ?>
                     </option>
                 <?php } ?>
             </select>
@@ -161,7 +187,7 @@ require_once "../includes/header.php";
             <h3>Student Attendance</h3>
             <form method="POST" class="student-form" style="max-width: 100%;">
                 <?php echo csrf_input(); ?>
-                <input type="hidden" name="class_id" value="<?php echo $selected_class; ?>">
+                <input type="hidden" name="section_id" value="<?php echo $selected_section; ?>">
                 <input type="hidden" name="attendance_date" value="<?php echo htmlspecialchars($attendance_date); ?>">
 
                 <div class="table-wrapper">

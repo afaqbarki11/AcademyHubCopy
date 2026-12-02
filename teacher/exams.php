@@ -27,7 +27,7 @@ $teacher = mysqli_fetch_assoc($teacher_result);
 
 $teacher_id = (int) ($teacher['id'] ?? 0);
 
-// Get exams and results for assigned classes
+// Show class exams while limiting student results to the teacher's sections.
 $exam_query = mysqli_prepare($conn, "
     SELECT
         exams.exam_name,
@@ -35,6 +35,7 @@ $exam_query = mysqli_prepare($conn, "
         exams.total_marks,
         exams.passing_marks,
         classes.class_name,
+        sections.section_name,
         students.student_code,
         users.name AS student_name,
         results.marks_obtained,
@@ -45,11 +46,23 @@ $exam_query = mysqli_prepare($conn, "
     LEFT JOIN results ON exams.id = results.exam_id
     LEFT JOIN students ON results.student_id = students.id
     LEFT JOIN users ON students.user_id = users.id
-    WHERE classes.teacher_id = ?
+    LEFT JOIN enrollments
+        ON enrollments.student_id = results.student_id
+        AND enrollments.class_id = exams.class_id
+    LEFT JOIN sections
+        ON sections.id = enrollments.section_id
+        AND sections.teacher_id = ?
+    WHERE EXISTS (
+        SELECT 1
+        FROM sections AS assigned_sections
+        WHERE assigned_sections.class_id = exams.class_id
+        AND assigned_sections.teacher_id = ?
+    )
+    AND (results.student_id IS NULL OR sections.id IS NOT NULL)
     ORDER BY exams.exam_date DESC, exams.exam_name ASC, users.name ASC
 ");
 
-mysqli_stmt_bind_param($exam_query, "i", $teacher_id);
+mysqli_stmt_bind_param($exam_query, "ii", $teacher_id, $teacher_id);
 mysqli_stmt_execute($exam_query);
 
 $exam_records = mysqli_stmt_get_result($exam_query);
@@ -75,6 +88,7 @@ require_once "../includes/header.php";
                             <th>#</th>
                             <th>Exam Name</th>
                             <th>Class</th>
+                            <th>Section</th>
                             <th>Exam Date</th>
                             <th>Total Marks</th>
                             <th>Passing Marks</th>
@@ -93,6 +107,7 @@ require_once "../includes/header.php";
                                     <td><?php echo $count++; ?></td>
                                     <td><?php echo htmlspecialchars($record['exam_name']); ?></td>
                                     <td><?php echo htmlspecialchars($record['class_name']); ?></td>
+                                    <td><?php echo htmlspecialchars($record['section_name'] ?? ''); ?></td>
                                     <td><?php echo htmlspecialchars($record['exam_date']); ?></td>
                                     <td><?php echo htmlspecialchars($record['total_marks']); ?></td>
                                     <td><?php echo htmlspecialchars($record['passing_marks']); ?></td>
@@ -105,7 +120,7 @@ require_once "../includes/header.php";
                             <?php endwhile; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="11">No exams found for your assigned classes.</td>
+                                <td colspan="12">No exams found for your assigned classes.</td>
                             </tr>
                         <?php endif; ?>
                     </tbody>

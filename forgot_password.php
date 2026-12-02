@@ -108,7 +108,6 @@ if (isset($_POST['send_link'])) {
 
     <div class="auth-shell">
         <div class="auth-brand">
-            <div class="auth-logo">A</div>
             <div>
                 <h1>AcademyHub</h1>
                 <p>Account Recovery</p>

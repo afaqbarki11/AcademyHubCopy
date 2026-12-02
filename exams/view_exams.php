@@ -18,7 +18,11 @@ $exam_query = mysqli_query($conn, "
         exams.passing_marks,
         exams.description,
         classes.class_name,
-        classes.batch_name
+        COALESCE((
+            SELECT GROUP_CONCAT(sections.section_name ORDER BY sections.section_name SEPARATOR ', ')
+            FROM sections
+            WHERE sections.class_id = classes.id
+        ), 'No sections') AS section_names
     FROM exams
     INNER JOIN classes ON exams.class_id = classes.id
     ORDER BY exams.exam_date DESC, exams.id DESC
@@ -54,7 +58,7 @@ require_once "../includes/header.php";
                     <th>ID</th>
                     <th>Exam Name</th>
                     <th>Class</th>
-                    <th>Batch</th>
+                    <th>Sections</th>
                     <th>Exam Date</th>
                     <th>Total Marks</th>
                     <th>Passing Marks</th>
@@ -69,7 +73,7 @@ require_once "../includes/header.php";
                             <td><?php echo $row['id']; ?></td>
                             <td><?php echo htmlspecialchars($row['exam_name']); ?></td>
                             <td><?php echo htmlspecialchars($row['class_name']); ?></td>
-                            <td><?php echo htmlspecialchars($row['batch_name']); ?></td>
+                            <td><?php echo htmlspecialchars($row['section_names']); ?></td>
                             <td><?php echo htmlspecialchars($row['exam_date']); ?></td>
                             <td><?php echo htmlspecialchars($row['total_marks']); ?></td>
                             <td><?php echo htmlspecialchars($row['passing_marks']); ?></td>

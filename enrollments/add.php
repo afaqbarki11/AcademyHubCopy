@@ -17,43 +17,60 @@ $students_query = mysqli_query($conn, "
     ORDER BY users.name ASC
 ");
 
-$classes_query = mysqli_query($conn, "
-    SELECT id, class_name, batch_name
-    FROM classes
-    ORDER BY class_name ASC
+$selected_student_id = filter_input(INPUT_GET, 'student_id', FILTER_VALIDATE_INT);
+$selected_student_id = $selected_student_id && $selected_student_id > 0 ? $selected_student_id : 0;
+
+$sections_query = mysqli_query($conn, "
+    SELECT sections.id, sections.section_name, classes.class_name
+    FROM sections
+    INNER JOIN classes ON sections.class_id = classes.id
+    ORDER BY classes.class_name ASC, sections.section_name ASC
 ");
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_enrollment'])) {
     $student_id = filter_input(INPUT_POST, 'student_id', FILTER_VALIDATE_INT);
-    $class_id = filter_input(INPUT_POST, 'class_id', FILTER_VALIDATE_INT);
+    $section_id = filter_input(INPUT_POST, 'section_id', FILTER_VALIDATE_INT);
     $enrollment_date = $_POST['enrollment_date'] ?? date('Y-m-d');
     $status = $_POST['status'] ?? 'Active';
 
-    if (!$student_id || !$class_id || !in_array($status, ['Active', 'Completed', 'Dropped'], true)) {
-        $error = "Please select a valid student, class, and status.";
+    if (!$student_id || !$section_id || !in_array($status, ['Active', 'Completed', 'Dropped'], true)) {
+        $error = "Please select a valid student, class section, and status.";
     } else {
         try {
+            $section_query = mysqli_prepare($conn, "SELECT class_id FROM sections WHERE id = ?");
+            mysqli_stmt_bind_param($section_query, "i", $section_id);
+            mysqli_stmt_execute($section_query);
+            $section = mysqli_fetch_assoc(mysqli_stmt_get_result($section_query));
+            mysqli_stmt_close($section_query);
+
+            if (!$section) {
+                throw new InvalidArgumentException("The selected section does not exist.");
+            }
+            $class_id = (int) $section['class_id'];
+
             $stmt = mysqli_prepare($conn, "
-                INSERT INTO enrollments (student_id, class_id, enrollment_date, status)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO enrollments (student_id, class_id, section_id, enrollment_date, status)
+                VALUES (?, ?, ?, ?, ?)
             ");
-            mysqli_stmt_bind_param($stmt, "iiss", $student_id, $class_id, $enrollment_date, $status);
+            mysqli_stmt_bind_param($stmt, "iiiss", $student_id, $class_id, $section_id, $enrollment_date, $status);
             mysqli_stmt_execute($stmt);
             mysqli_stmt_close($stmt);
-            $success = "Student enrolled in class successfully!";
+            $success = "Student enrolled in class section successfully!";
         } catch (mysqli_sql_exception $e) {
             if ($e->getCode() == 1062) {
                 $error = "This student is already enrolled in the selected class.";
             } else {
                 $error = "Unable to enroll student. Please check your details.";
             }
+        } catch (InvalidArgumentException $e) {
+            $error = $e->getMessage();
         }
     }
 }
 
 $page_title = "AcademyHub - Enroll Student";
 $topbar_title = "Enroll Student";
-$topbar_subtitle = "Assign a student to a class batch";
+$topbar_subtitle = "Assign a student to a class section";
 $base_path = "../";
 $active_nav = "enrollments";
 
@@ -78,18 +95,18 @@ require_once "../includes/header.php";
             <select name="student_id" id="student_id" required>
                 <option value="">Select Student</option>
                 <?php while ($student = mysqli_fetch_assoc($students_query)): ?>
-                    <option value="<?php echo (int) $student['id']; ?>" <?php echo (($_POST['student_id'] ?? '') == $student['id']) ? 'selected' : ''; ?>>
+                    <option value="<?php echo (int) $student['id']; ?>" <?php echo ((string) ($_POST['student_id'] ?? $selected_student_id) === (string) $student['id']) ? 'selected' : ''; ?>>
                         <?php echo htmlspecialchars($student['student_code'] . ' - ' . $student['name']); ?>
                     </option>
                 <?php endwhile; ?>
             </select>
 
-            <label for="class_id">Select Class:</label>
-            <select name="class_id" id="class_id" required>
-                <option value="">Select Class</option>
-                <?php while ($class = mysqli_fetch_assoc($classes_query)): ?>
-                    <option value="<?php echo (int) $class['id']; ?>" <?php echo (($_POST['class_id'] ?? '') == $class['id']) ? 'selected' : ''; ?>>
-                        <?php echo htmlspecialchars($class['class_name'] . ' - ' . $class['batch_name']); ?>
+            <label for="section_id">Select Class and Section:</label>
+            <select name="section_id" id="section_id" required>
+                <option value="">Select Class and Section</option>
+                <?php while ($section = mysqli_fetch_assoc($sections_query)): ?>
+                    <option value="<?php echo (int) $section['id']; ?>" <?php echo (($_POST['section_id'] ?? '') == $section['id']) ? 'selected' : ''; ?>>
+                        <?php echo htmlspecialchars($section['class_name'] . ' - ' . $section['section_name']); ?>
                     </option>
                 <?php endwhile; ?>
             </select>

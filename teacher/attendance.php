@@ -34,6 +34,7 @@ $attendance_query = mysqli_prepare($conn, "
         students.student_code,
         users.name,
         classes.class_name,
+        sections.section_name,
         attendance.attendance_date,
         attendance.status,
         attendance.remarks
@@ -41,7 +42,11 @@ $attendance_query = mysqli_prepare($conn, "
     INNER JOIN students ON attendance.student_id = students.id
     INNER JOIN users ON students.user_id = users.id
     INNER JOIN classes ON attendance.class_id = classes.id
-    WHERE classes.teacher_id = ?
+    INNER JOIN enrollments
+        ON enrollments.student_id = attendance.student_id
+        AND enrollments.class_id = attendance.class_id
+    INNER JOIN sections ON enrollments.section_id = sections.id
+    WHERE sections.teacher_id = ?
     ORDER BY attendance.attendance_date DESC, users.name ASC
 ");
 
@@ -51,7 +56,7 @@ mysqli_stmt_execute($attendance_query);
 $attendance_records = mysqli_stmt_get_result($attendance_query);
 $page_title = "AcademyHub - Class Attendance";
 $topbar_title = "Attendance Records";
-$topbar_subtitle = "Attendance records for your assigned classes";
+$topbar_subtitle = "Attendance records for your assigned sections";
 $base_path = "../";
 $active_nav = "attendance";
 
@@ -72,6 +77,7 @@ require_once "../includes/header.php";
                             <th>Student Code</th>
                             <th>Student Name</th>
                             <th>Class</th>
+                            <th>Section</th>
                             <th>Date</th>
                             <th>Status</th>
                             <th>Remarks</th>
@@ -86,6 +92,7 @@ require_once "../includes/header.php";
                                     <td><?php echo htmlspecialchars($record['student_code']); ?></td>
                                     <td><?php echo htmlspecialchars($record['name']); ?></td>
                                     <td><?php echo htmlspecialchars($record['class_name']); ?></td>
+                                    <td><?php echo htmlspecialchars($record['section_name']); ?></td>
                                     <td><?php echo htmlspecialchars($record['attendance_date']); ?></td>
                                     <td><?php echo htmlspecialchars($record['status']); ?></td>
                                     <td><?php echo htmlspecialchars($record['remarks'] ?? 'N/A'); ?></td>
@@ -93,7 +100,7 @@ require_once "../includes/header.php";
                             <?php endwhile; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="7">No attendance records found.</td>
+                                <td colspan="8">No attendance records found.</td>
                             </tr>
                         <?php endif; ?>
                     </tbody>

@@ -15,7 +15,7 @@ $success = "";
 $error = "";
 
 $class_query = mysqli_query($conn, "
-    SELECT id, class_name, batch_name
+    SELECT id, class_name
     FROM classes
     ORDER BY class_name ASC
 ");
@@ -95,7 +95,7 @@ require_once "../includes/header.php";
             <?php while ($class = mysqli_fetch_assoc($class_query)): ?>
                 <option value="<?php echo $class['id']; ?>"
                     <?php echo isset($class_id) && $class_id == $class['id'] ? 'selected' : ''; ?>>
-                    <?php echo htmlspecialchars($class['class_name'] . " - " . $class['batch_name']); ?>
+                    <?php echo htmlspecialchars($class['class_name']); ?>
                 </option>
             <?php endwhile; ?>
         </select>

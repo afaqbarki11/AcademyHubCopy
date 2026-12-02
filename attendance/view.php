@@ -15,6 +15,7 @@ $attendance_query = mysqli_query($conn, "
         students.student_code,
         users.name,
         classes.class_name,
+        sections.section_name,
         attendance.attendance_date,
         attendance.status,
         attendance.remarks
@@ -22,6 +23,10 @@ $attendance_query = mysqli_query($conn, "
     INNER JOIN students ON attendance.student_id = students.id
     INNER JOIN users ON students.user_id = users.id
     INNER JOIN classes ON attendance.class_id = classes.id
+    LEFT JOIN enrollments
+        ON enrollments.student_id = attendance.student_id
+        AND enrollments.class_id = attendance.class_id
+    LEFT JOIN sections ON enrollments.section_id = sections.id
     ORDER BY attendance.attendance_date DESC, attendance.id DESC
 ");
 
@@ -57,6 +62,7 @@ require_once "../includes/header.php";
                     <th>Student Code</th>
                     <th>Student Name</th>
                     <th>Class</th>
+                    <th>Section</th>
                     <th>Date</th>
                     <th>Status</th>
                     <th>Remarks</th>
@@ -71,6 +77,7 @@ require_once "../includes/header.php";
                             <td><?php echo htmlspecialchars($row['student_code']); ?></td>
                             <td><?php echo htmlspecialchars($row['name']); ?></td>
                             <td><?php echo htmlspecialchars($row['class_name']); ?></td>
+                            <td><?php echo htmlspecialchars($row['section_name'] ?? ''); ?></td>
                             <td><?php echo htmlspecialchars($row['attendance_date']); ?></td>
                             <td><?php echo htmlspecialchars($row['status']); ?></td>
                             <td><?php echo htmlspecialchars($row['remarks'] ?? ''); ?></td>
@@ -81,7 +88,7 @@ require_once "../includes/header.php";
                     <?php endwhile; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="8">
+                        <td colspan="9">
                             <?php echo $attendance_error ? 'Attendance records are temporarily unavailable.' : 'No attendance records found.'; ?>
                         </td>
                     </tr>

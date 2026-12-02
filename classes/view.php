@@ -8,18 +8,28 @@ require_role('admin');
 
 $class_query = mysqli_query($conn, "
     SELECT
-        classes.*,
-        users.name AS teacher_name,
-        teachers.teacher_code
+        classes.id,
+        classes.class_name,
+        classes.description,
+        classes.start_date,
+        classes.end_date,
+        (SELECT COUNT(*) FROM sections WHERE sections.class_id = classes.id) AS section_count,
+        COALESCE((
+            SELECT GROUP_CONCAT(sections.section_name ORDER BY sections.section_name SEPARATOR ', ')
+            FROM sections
+            WHERE sections.class_id = classes.id
+        ), 'No sections') AS section_names,
+        (SELECT COUNT(DISTINCT enrollments.student_id)
+            FROM enrollments
+            WHERE enrollments.class_id = classes.id
+            AND enrollments.status = 'Active') AS active_student_count
     FROM classes
-    LEFT JOIN teachers ON classes.teacher_id = teachers.id
-    LEFT JOIN users ON teachers.user_id = users.id
     ORDER BY classes.id DESC
 ");
 
 $page_title = "AcademyHub - Classes";
 $topbar_title = "Class Management";
-$topbar_subtitle = "Manage academy classes, batches, and assigned teachers";
+$topbar_subtitle = "Manage classes, sections, and teacher assignments";
 $base_path = "../";
 $active_nav = "classes";
 
@@ -45,11 +55,13 @@ require_once "../includes/header.php";
                     <tr>
                         <th>ID</th>
                         <th>Class Name</th>
-                        <th>Batch Name</th>
-                        <th>Assigned Teacher</th>
+                        <th>Sections</th>
+                        <th>Section Count</th>
                         <th>Description</th>
                         <th>Start Date</th>
                         <th>End Date</th>
+                        <th>Active Students</th>
+                        <th>Roster</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -59,18 +71,15 @@ require_once "../includes/header.php";
                             <tr>
                                 <td><?php echo (int) $class['id']; ?></td>
                                 <td><?php echo htmlspecialchars($class['class_name']); ?></td>
-                                <td><?php echo htmlspecialchars($class['batch_name']); ?></td>
-                                <td>
-                                    <?php if (!empty($class['teacher_name'])): ?>
-                                        <?php echo htmlspecialchars($class['teacher_name'] . ' (' . $class['teacher_code'] . ')'); ?>
-                                    <?php else: ?>
-                                        <span class="role-badge badge-neutral">Unassigned</span>
-                                    <?php endif; ?>
-                                </td>
+                                <td><?php echo htmlspecialchars($class['section_names']); ?></td>
+                                <td><?php echo (int) $class['section_count']; ?></td>
                                 <td><?php echo htmlspecialchars($class['description'] ?? ''); ?></td>
                                 <td><?php echo htmlspecialchars($class['start_date'] ?? ''); ?></td>
                                 <td><?php echo htmlspecialchars($class['end_date'] ?? ''); ?></td>
+                                <td><?php echo (int) $class['active_student_count']; ?></td>
+                                <td><a href="students.php?class_id=<?php echo (int) $class['id']; ?>" class="edit-button">View Students</a></td>
                                 <td>
+                                    <a href="sections.php?class_id=<?php echo (int) $class['id']; ?>" class="edit-button">Manage Sections</a>
                                     <a href="edit.php?id=<?php echo (int) $class['id']; ?>" class="edit-button">Edit</a>
                                     <a href="delete.php?id=<?php echo (int) $class['id']; ?>" class="delete-button">Delete</a>
                                 </td>
@@ -78,7 +87,7 @@ require_once "../includes/header.php";
                         <?php endwhile; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="8">No classes found.</td>
+                            <td colspan="10">No classes found.</td>
                         </tr>
                     <?php endif; ?>
                 </tbody>

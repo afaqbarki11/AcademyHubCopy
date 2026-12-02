@@ -28,11 +28,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $check_stmt = mysqli_prepare($conn, "
-    SELECT enrollments.id, users.name AS student_name, students.student_code, classes.class_name, classes.batch_name
+    SELECT enrollments.id, users.name AS student_name, students.student_code, classes.class_name, sections.section_name
     FROM enrollments
     INNER JOIN students ON enrollments.student_id = students.id
     INNER JOIN users ON students.user_id = users.id
     INNER JOIN classes ON enrollments.class_id = classes.id
+    INNER JOIN sections ON enrollments.section_id = sections.id
     WHERE enrollments.id = ?
 ");
 mysqli_stmt_bind_param($check_stmt, "i", $enrollment_id);
@@ -59,7 +60,7 @@ require_once "../includes/header.php";
         <p>
             Are you sure you want to remove
             <strong><?php echo htmlspecialchars($enrollment['student_name'] . ' (' . $enrollment['student_code'] . ')'); ?></strong>
-            from <strong><?php echo htmlspecialchars($enrollment['class_name'] . ' - ' . $enrollment['batch_name']); ?></strong>?
+            from <strong><?php echo htmlspecialchars($enrollment['class_name'] . ' - ' . $enrollment['section_name']); ?></strong>?
         </p>
 
         <form method="POST" class="form-actions">

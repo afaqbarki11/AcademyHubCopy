@@ -31,9 +31,20 @@ $total_fee = 0;
 $paid_fee = 0;
 $remaining_fee = 0;
 $total_results = 0;
+$my_classes = null;
 
 // Personal attendance summary
 if ($student_id > 0) {
+
+    $my_classes = mysqli_query($conn, "
+        SELECT classes.class_name, sections.section_name, enrollments.enrollment_date
+        FROM enrollments
+        INNER JOIN classes ON enrollments.class_id = classes.id
+        INNER JOIN sections ON enrollments.section_id = sections.id
+        WHERE enrollments.student_id = $student_id
+        AND enrollments.status = 'Active'
+        ORDER BY classes.class_name ASC, sections.section_name ASC
+    ");
 
     $attendance_query = mysqli_query($conn, "
         SELECT
@@ -183,6 +194,39 @@ require_once "../includes/header.php";
             </div>
 
         </div>
+
+        <section class="student-container">
+            <div class="page-actions">
+                <h2 class="form-title" style="margin: 0;">My Enrolled Classes</h2>
+                <a href="classes.php" class="back-button">View All Classes</a>
+            </div>
+            <div class="table-wrapper">
+                <table class="student-table">
+                    <thead>
+                        <tr>
+                            <th>Class</th>
+                            <th>Section / Batch</th>
+                            <th>Enrollment Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if ($my_classes && mysqli_num_rows($my_classes) > 0): ?>
+                            <?php while ($class = mysqli_fetch_assoc($my_classes)): ?>
+                                <tr>
+                                    <td><?php echo htmlspecialchars($class['class_name']); ?></td>
+                                    <td>                                    <?php echo htmlspecialchars($class['section_name']); ?></td>
+                                    <td><?php echo htmlspecialchars($class['enrollment_date']); ?></td>
+                                </tr>
+                            <?php endwhile; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="3">You are not enrolled in an active class.</td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
 
         <!-- Attendance Section -->

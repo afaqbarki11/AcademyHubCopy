@@ -10,6 +10,13 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $success = false;
 $error = "";
 
+$sections_query = mysqli_query($conn, "
+    SELECT sections.id, sections.section_name, classes.class_name
+    FROM sections
+    INNER JOIN classes ON sections.class_id = classes.id
+    ORDER BY classes.class_name ASC, sections.section_name ASC
+");
+
 if (isset($_POST['add_student'])) {
     $name = trim($_POST['name'] ?? '');
     $email = trim($_POST['email'] ?? '');
@@ -20,8 +27,18 @@ if (isset($_POST['add_student'])) {
     $date_of_birth = !empty($_POST['date_of_birth']) ? $_POST['date_of_birth'] : null;
     $address = trim($_POST['address'] ?? '');
     $admission_date = $_POST['admission_date'] ?? '';
+    $section_id = filter_input(INPUT_POST, 'section_id', FILTER_VALIDATE_INT);
+    $class_id = 0;
+    if ($section_id && $section_id > 0) {
+        $section_query = mysqli_prepare($conn, "SELECT class_id FROM sections WHERE id = ?");
+        mysqli_stmt_bind_param($section_query, "i", $section_id);
+        mysqli_stmt_execute($section_query);
+        $section = mysqli_fetch_assoc(mysqli_stmt_get_result($section_query));
+        mysqli_stmt_close($section_query);
+        $class_id = (int) ($section['class_id'] ?? 0);
+    }
 
-    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '' || $student_code === '' || $admission_date === '') {
+    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '' || $student_code === '' || $admission_date === '' || !$section_id || $section_id < 1 || !$class_id) {
         $error = "Please fill in all required fields with valid information.";
     } else {
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
@@ -58,7 +75,16 @@ if (isset($_POST['add_student'])) {
                 $admission_date
             );
             mysqli_stmt_execute($student_query);
+            $student_id = mysqli_insert_id($conn);
             mysqli_stmt_close($student_query);
+
+            $enrollment_query = mysqli_prepare($conn, "
+                INSERT INTO enrollments (student_id, class_id, section_id, enrollment_date, status)
+                VALUES (?, ?, ?, ?, 'Active')
+            ");
+            mysqli_stmt_bind_param($enrollment_query, "iiis", $student_id, $class_id, $section_id, $admission_date);
+            mysqli_stmt_execute($enrollment_query);
+            mysqli_stmt_close($enrollment_query);
 
             $conn->commit();
             $transaction_started = false;
@@ -132,10 +158,23 @@ require_once "../includes/header.php";
             <label>Admission Date:</label>
             <input type="date" name="admission_date" required>
 
+            <label for="section_id">Assigned Class and Section:</label>
+            <select id="section_id" name="section_id" required>
+                <option value="">Select Class and Section</option>
+                <?php while ($section = mysqli_fetch_assoc($sections_query)): ?>
+                    <option value="<?php echo (int) $section['id']; ?>" <?php echo (($_POST['section_id'] ?? '') == $section['id']) ? 'selected' : ''; ?>>
+                        <?php echo htmlspecialchars($section['class_name'] . ' - ' . $section['section_name']); ?>
+                    </option>
+                <?php endwhile; ?>
+            </select>
+
             <div class="form-actions">
-                <button type="submit" name="add_student">Add Student</button>
+                <button type="submit" name="add_student" <?php echo mysqli_num_rows($sections_query) === 0 ? 'disabled' : ''; ?>>Add Student</button>
                 <a href="view.php" class="back-button">Back to Students</a>
             </div>
+            <?php if (mysqli_num_rows($sections_query) === 0): ?>
+                <div class="error-message">Create a class and section before adding a student.</div>
+            <?php endif; ?>
         </form>
     </div>
 

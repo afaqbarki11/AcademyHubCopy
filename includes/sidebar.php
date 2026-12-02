@@ -128,6 +128,7 @@ $exams_open = in_array($active_nav, ['exams_add', 'exams_view', 'results_add', '
         <?php elseif ($role === 'student'): ?>
             <span class="sidebar-section-label">Student Portal</span>
             <a href="<?php echo $base_path; ?>student/dashboard.php" class="<?php echo $active_nav === 'dashboard' ? 'active' : ''; ?>"><?php echo sidebar_icon('dashboard'); ?>Dashboard</a>
+            <a href="<?php echo $base_path; ?>student/classes.php" class="<?php echo $active_nav === 'classes' ? 'active' : ''; ?>"><?php echo sidebar_icon('book'); ?>My Classes</a>
             <a href="<?php echo $base_path; ?>student/attendance.php" class="<?php echo $active_nav === 'attendance' ? 'active' : ''; ?>"><?php echo sidebar_icon('calendar'); ?>My Attendance</a>
             <a href="<?php echo $base_path; ?>student/fees.php" class="<?php echo $active_nav === 'fees' ? 'active' : ''; ?>"><?php echo sidebar_icon('fees'); ?>My Fees</a>
             <a href="<?php echo $base_path; ?>student/results.php" class="<?php echo $active_nav === 'results' ? 'active' : ''; ?>"><?php echo sidebar_icon('results'); ?>My Exam Results</a>

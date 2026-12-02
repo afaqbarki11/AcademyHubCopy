@@ -162,7 +162,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <div class="auth-shell">
         <div class="auth-brand">
-            <div class="auth-logo">A</div>
             <div>
                 <h1>AcademyHub</h1>
                 <p>Account Recovery</p>
