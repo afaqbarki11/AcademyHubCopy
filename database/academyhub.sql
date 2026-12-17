@@ -85,6 +85,7 @@ CREATE TABLE `classes` (
 -- Table structure for table `sections`
 --
 
+DROP TABLE IF EXISTS `section_timetables`;
 DROP TABLE IF EXISTS `sections`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -100,6 +101,29 @@ CREATE TABLE `sections` (
   KEY `fk_sections_teacher` (`teacher_id`),
   CONSTRAINT `fk_sections_class` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_sections_teacher` FOREIGN KEY (`teacher_id`) REFERENCES `teachers` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `section_timetables`
+--
+
+CREATE TABLE `section_timetables` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `section_id` int(11) NOT NULL,
+  `day_of_week` tinyint(3) unsigned NOT NULL,
+  `start_time` time NOT NULL,
+  `end_time` time NOT NULL,
+  `created_at` timestamp NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_section_timetables_section` (`section_id`),
+  KEY `idx_section_timetables_slot` (`day_of_week`, `start_time`),
+  CONSTRAINT `fk_section_timetables_section`
+    FOREIGN KEY (`section_id`) REFERENCES `sections` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `chk_section_timetables_day`
+    CHECK (`day_of_week` BETWEEN 1 AND 5),
+  CONSTRAINT `chk_section_timetables_time`
+    CHECK (`start_time` < `end_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

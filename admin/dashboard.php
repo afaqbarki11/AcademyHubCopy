@@ -140,6 +140,10 @@ require_once "../includes/header.php";
                 <strong>+ Create Class</strong>
                 <span>Set up batch &amp; assign teacher</span>
             </a>
+            <a href="timetable.php" class="quick-action-tile">
+                <strong>Manage Timetable</strong>
+                <span>Automatically schedule sections and assign their teachers and students</span>
+            </a>
             <a href="../enrollments/add.php" class="quick-action-tile">
                 <strong>+ Enroll Student</strong>
                 <span>Assign students to classes</span>

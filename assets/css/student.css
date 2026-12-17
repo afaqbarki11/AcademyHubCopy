@@ -79,6 +79,45 @@ body > .student-container {
     gap: 10px;
 }
 
+.list-search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 18px;
+}
+
+.list-search-form label {
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.list-search-form input {
+    flex: 1 1 280px;
+    min-width: 180px;
+    min-height: 41px;
+    padding: 9px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    outline: none;
+    background: #f8fafc;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+}
+
+.list-search-form input:focus {
+    border-color: var(--primary);
+    background: #ffffff;
+    box-shadow: 0 0 0 4px var(--focus);
+}
+
+.list-search-form .add-button,
+.list-search-form .back-button {
+    min-height: 41px;
+}
+
 form.student-form {
     display: block;
     max-width: 760px;

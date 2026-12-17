@@ -6,7 +6,11 @@ require_once "../config/auth.php";
 
 require_role('admin');
 
-$student_query = mysqli_query($conn, "
+$search = isset($_GET['search']) && is_string($_GET['search'])
+    ? trim($_GET['search'])
+    : '';
+$search_pattern = '%' . $search . '%';
+$student_stmt = mysqli_prepare($conn, "
     SELECT
         students.id,
         students.student_code,
@@ -29,8 +33,29 @@ $student_query = mysqli_query($conn, "
         ), 'Unassigned') AS assigned_classes
     FROM students
     INNER JOIN users ON students.user_id = users.id
+    WHERE (? = '' OR students.student_code LIKE ? OR users.name LIKE ? OR users.email LIKE ? OR students.phone LIKE ?)
     ORDER BY students.id DESC
 ");
+if ($student_stmt) {
+    mysqli_stmt_bind_param(
+        $student_stmt,
+        'sssss',
+        $search,
+        $search_pattern,
+        $search_pattern,
+        $search_pattern,
+        $search_pattern
+    );
+    if (!mysqli_stmt_execute($student_stmt)) {
+        error_log("Student search query failed: " . mysqli_stmt_error($student_stmt));
+        $student_query = false;
+    } else {
+        $student_query = mysqli_stmt_get_result($student_stmt);
+    }
+} else {
+    error_log("Student search query preparation failed: " . mysqli_error($conn));
+    $student_query = false;
+}
 
 $page_title = "AcademyHub - Students";
 $topbar_title = "Student Management";
@@ -49,6 +74,21 @@ require_once "../includes/header.php";
                 <a href="../admin/dashboard.php" class="back-button">Back to Dashboard</a>
             </div>
         </div>
+
+        <form method="GET" class="list-search-form" role="search">
+            <label for="student-search">Search students</label>
+            <input
+                type="search"
+                id="student-search"
+                name="search"
+                value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>"
+                placeholder="Name, student code, email, or phone"
+            >
+            <button type="submit" class="add-button">Search</button>
+            <?php if ($search !== ''): ?>
+                <a href="view.php" class="back-button">Clear</a>
+            <?php endif; ?>
+        </form>
 
         <div class="table-wrapper">
             <table class="student-table">
