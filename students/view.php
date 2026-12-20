@@ -110,7 +110,9 @@ require_once "../includes/header.php";
                     <?php while ($section = mysqli_fetch_assoc($sections_query)): ?>
                         <a href="view.php?section_id=<?php echo (int) $section['id']; ?>" class="dashboard-card" style="color: inherit; text-decoration: none;">
                             <h3><?php echo htmlspecialchars($section['class_name'] . ' - ' . $section['section_name']); ?></h3>
-                            <p><?php echo (int) $section['student_count']; ?></p>
+                            <p style="color: var(--ink-soft); font-size: 15px; font-weight: 650; letter-spacing: 0; line-height: 1.5;">
+                                Total Students: <?php echo (int) $section['student_count']; ?>
+                            </p>
                             <span>Teacher: <?php echo htmlspecialchars($section['teacher_name'] ?: 'Unassigned'); ?></span>
                         </a>
                     <?php endwhile; ?>

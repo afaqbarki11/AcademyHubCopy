@@ -29,9 +29,12 @@ CREATE TABLE `announcements` (
   `message` text NOT NULL,
   `posted_by` int(11) NOT NULL,
   `target_role` enum('all','teacher','student') DEFAULT 'all',
+  `target_class_id` int(11) DEFAULT NULL,
+  `teacher_deleted_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `posted_by` (`posted_by`),
+  KEY `target_class_id` (`target_class_id`),
   CONSTRAINT `announcements_ibfk_1` FOREIGN KEY (`posted_by`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -316,10 +319,39 @@ CREATE TABLE `announcement_reads` (
   `user_id` int(11) NOT NULL,
   `announcement_id` int(11) NOT NULL,
   `read_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `notification_read_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`user_id`, `announcement_id`),
   KEY `announcement_id` (`announcement_id`),
   CONSTRAINT `announcement_reads_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `announcement_reads_ibfk_2` FOREIGN KEY (`announcement_id`) REFERENCES `announcements` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `class_materials` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `class_id` int(11) NOT NULL,
+  `teacher_id` int(11) NOT NULL,
+  `title` varchar(150) NOT NULL,
+  `description` text DEFAULT NULL,
+  `category` enum('note','assignment') NOT NULL,
+  `original_file_name` varchar(255) NOT NULL,
+  `stored_file_name` varchar(64) NOT NULL,
+  `mime_type` varchar(100) NOT NULL,
+  `file_size` int(10) unsigned NOT NULL,
+  `uploaded_at` timestamp NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `stored_file_name` (`stored_file_name`),
+  KEY `class_id` (`class_id`),
+  KEY `teacher_id` (`teacher_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `class_material_reads` (
+  `user_id` int(11) NOT NULL,
+  `material_id` int(11) NOT NULL,
+  `read_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`user_id`,`material_id`),
+  KEY `material_id` (`material_id`),
+  CONSTRAINT `class_material_reads_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `class_material_reads_ibfk_2` FOREIGN KEY (`material_id`) REFERENCES `class_materials` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

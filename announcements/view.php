@@ -15,10 +15,14 @@ $announcement_query = mysqli_query($conn, "
         announcements.title,
         announcements.message,
         announcements.target_role,
+        announcements.target_class_id,
+        announcements.teacher_deleted_at,
         announcements.created_at,
+        classes.class_name AS target_class_name,
         users.name AS posted_by_name
     FROM announcements
     INNER JOIN users ON announcements.posted_by = users.id
+    LEFT JOIN classes ON announcements.target_class_id = classes.id
     ORDER BY announcements.id DESC
 ");
 $page_title = "AcademyHub - Announcements";
@@ -53,6 +57,7 @@ require_once "../includes/header.php";
                     <th>Title</th>
                     <th>Message</th>
                     <th>Target Audience</th>
+                    <th>Status</th>
                     <th>Posted By</th>
                     <th>Date</th>
                     <th>Action</th>
@@ -67,8 +72,19 @@ require_once "../includes/header.php";
                             <td><?php echo nl2br(htmlspecialchars($row['message'])); ?></td>
                             <td>
                                 <span class="role-badge badge-neutral">
-                                    <?php echo htmlspecialchars(ucfirst($row['target_role'] === 'all' ? 'Everyone' : $row['target_role'])); ?>
+                                    <?php
+                                    $audience = $row['target_role'] === 'all'
+                                        ? 'Everyone'
+                                        : ucfirst($row['target_role']);
+                                    if ($row['target_role'] === 'student' && $row['target_class_name']) {
+                                        $audience .= ' - ' . $row['target_class_name'];
+                                    }
+                                    echo htmlspecialchars($audience);
+                                    ?>
                                 </span>
+                            </td>
+                            <td>
+                                <?php echo $row['teacher_deleted_at'] === null ? 'Visible to audience' : 'Removed from students by teacher'; ?>
                             </td>
                             <td><?php echo htmlspecialchars($row['posted_by_name']); ?></td>
                             <td><?php echo htmlspecialchars($row['created_at']); ?></td>
@@ -80,7 +96,7 @@ require_once "../includes/header.php";
                     <?php endwhile; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="7">No announcements found.</td>
+                        <td colspan="8">No announcements found.</td>
                     </tr>
                 <?php endif; ?>
             </tbody>

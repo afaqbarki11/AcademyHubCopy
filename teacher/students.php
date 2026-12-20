@@ -48,7 +48,7 @@ if (isset($_GET['section_id']) && $section_id === null) {
     $section_error = 'Invalid section selection.';
 } elseif ($section_id !== null) {
     $section_access_query = mysqli_prepare($conn, "
-        SELECT classes.class_name, sections.section_name, users.name AS teacher_name
+        SELECT classes.id AS class_id, classes.class_name, sections.section_name, users.name AS teacher_name
         FROM sections
         INNER JOIN classes ON sections.class_id = classes.id
         LEFT JOIN teachers ON sections.teacher_id = teachers.id
@@ -102,7 +102,10 @@ require_once "../includes/header.php";
             <div class="page-actions">
                 <h2 style="margin: 0;"><?php echo $selected_section ? 'Students in ' . htmlspecialchars($selected_section['class_name'] . ' - ' . $selected_section['section_name']) : 'My Sections'; ?></h2>
                 <div class="page-actions-group">
-                    <a href="../students/add.php" class="add-button">+ Add Student</a>
+                    <?php if ($selected_section): ?>
+                        <a href="announcements.php?class_id=<?php echo (int) $selected_section['class_id']; ?>#add-student-announcement" class="add-button">Announce to This Class</a>
+                        <a href="materials.php?class_id=<?php echo (int) $selected_section['class_id']; ?>#upload-material" class="add-button">Add Class Material</a>
+                    <?php endif; ?>
                     <?php if ($selected_section || $section_error !== ''): ?>
                         <a href="students.php" class="back-button">All My Sections</a>
                     <?php endif; ?>

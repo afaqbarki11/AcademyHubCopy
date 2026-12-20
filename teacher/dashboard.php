@@ -106,13 +106,9 @@ require_once "../includes/header.php";
                     <strong>My Students</strong>
                     <span>View students in your classes</span>
                 </a>
-                <a href="../students/add.php" class="quick-action-tile">
-                    <strong>+ Add Student</strong>
-                    <span>Add a student to one of your assigned sections</span>
-                </a>
-                <a href="attendance.php" class="quick-action-tile">
-                    <strong>Attendance</strong>
-                    <span>Inspect class attendance history</span>
+                <a href="announcements.php#add-student-announcement" class="quick-action-tile">
+                    <strong>Add Student Announcement</strong>
+                    <span>Send an announcement to students</span>
                 </a>
                 <a href="exams.php" class="quick-action-tile">
                     <strong>Exams &amp; Results</strong>

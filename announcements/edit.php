@@ -65,15 +65,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $update_query = mysqli_prepare($conn, "
             UPDATE announcements
-            SET title = ?, message = ?, target_role = ?
+            SET title = ?, message = ?, target_role = ?,
+                target_class_id = CASE WHEN ? = 'student' THEN target_class_id ELSE NULL END
             WHERE id = ?
         ");
 
         mysqli_stmt_bind_param(
             $update_query,
-            "sssi",
+            "ssssi",
             $title,
             $message,
+            $target_role,
             $target_role,
             $announcement_id
         );

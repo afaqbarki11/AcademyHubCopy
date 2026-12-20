@@ -15,7 +15,6 @@ $summary_query = mysqli_query($conn, "
         (SELECT COUNT(*) FROM enrollments WHERE status = 'Active') AS active_enrollments,
         (SELECT COALESCE(SUM(amount), 0) FROM fees) AS total_fees,
         (SELECT COALESCE(SUM(paid_amount), 0) FROM fees) AS total_paid,
-        (SELECT COUNT(*) FROM attendance) AS total_attendance,
         (SELECT COUNT(*) FROM users WHERE role = 'admin') AS total_admins
 ");
 
@@ -29,7 +28,6 @@ if (!$summary_data) {
         'active_enrollments' => 0,
         'total_fees' => 0,
         'total_paid' => 0,
-        'total_attendance' => 0,
         'total_admins' => 0
     ];
 }
@@ -40,7 +38,6 @@ $total_classes = (int) ($summary_data['total_classes'] ?? 0);
 $active_enrollments = (int) ($summary_data['active_enrollments'] ?? 0);
 $total_fees = (float) ($summary_data['total_fees'] ?? 0);
 $total_paid = (float) ($summary_data['total_paid'] ?? 0);
-$total_attendance = (int) ($summary_data['total_attendance'] ?? 0);
 $total_admins = (int) ($summary_data['total_admins'] ?? 0);
 $total_remaining = $total_fees - $total_paid;
 
@@ -118,10 +115,6 @@ require_once "../includes/header.php";
                 <p><?php echo number_format($total_remaining, 2); ?></p>
             </div>
 
-            <div class="dashboard-card card-amber">
-                <h3>Attendance Records</h3>
-                <p><?php echo $total_attendance; ?></p>
-            </div>
         </div>
     </section>
 
@@ -151,10 +144,6 @@ require_once "../includes/header.php";
             <a href="../enrollments/add.php" class="quick-action-tile">
                 <strong>+ Enroll Student</strong>
                 <span>Assign students to classes</span>
-            </a>
-            <a href="../attendance/mark.php" class="quick-action-tile">
-                <strong>Mark Attendance</strong>
-                <span>Record daily class attendance</span>
             </a>
             <a href="../fees/add.php" class="quick-action-tile">
                 <strong>Record Fee</strong>

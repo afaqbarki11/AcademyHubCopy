@@ -2,7 +2,7 @@
 <?php
 session_start();
 
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'student') {
     header("Location: ../login.php");
     exit();
 }
@@ -24,16 +24,13 @@ $student = mysqli_fetch_assoc($student_query);
 $student_id = $student ? (int) $student['id'] : 0;
 
 // Default values
-$total_attendance = 0;
-$present_count = 0;
-$absent_count = 0;
 $total_fee = 0;
 $paid_fee = 0;
 $remaining_fee = 0;
 $total_results = 0;
 $my_classes = null;
 
-// Personal attendance summary
+// Active class summary
 if ($student_id > 0) {
 
     $my_classes = mysqli_query($conn, "
@@ -45,21 +42,6 @@ if ($student_id > 0) {
         AND enrollments.status = 'Active'
         ORDER BY classes.class_name ASC, sections.section_name ASC
     ");
-
-    $attendance_query = mysqli_query($conn, "
-        SELECT
-            COUNT(*) AS total,
-            SUM(LOWER(status) = 'present') AS present,
-            SUM(LOWER(status) = 'absent') AS absent
-        FROM attendance
-        WHERE student_id = $student_id
-    ");
-
-    $attendance_data = mysqli_fetch_assoc($attendance_query);
-
-    $total_attendance = (int) $attendance_data['total'];
-    $present_count = (int) $attendance_data['present'];
-    $absent_count = (int) $attendance_data['absent'];
 
     // Personal fees summary
     $fee_query = mysqli_query($conn, "
@@ -85,19 +67,6 @@ if ($student_id > 0) {
 
     $result_data = mysqli_fetch_assoc($result_query);
     $total_results = (int) $result_data['total'];
-}
-
-// Latest attendance records
-$latest_attendance = null;
-
-if ($student_id > 0) {
-    $latest_attendance = mysqli_query($conn, "
-        SELECT attendance_date, status, remarks
-        FROM attendance
-        WHERE student_id = $student_id
-        ORDER BY attendance_date DESC, id DESC
-        LIMIT 5
-    ");
 }
 
 // Latest fee records
@@ -133,22 +102,85 @@ if ($student_id > 0) {
 }
 
 // Student announcements
-$announcement_query = mysqli_query($conn, "
+$announcement_stmt = mysqli_prepare($conn, "
     SELECT
+        announcements.id,
         announcements.title,
         announcements.message,
         announcements.created_at,
         users.name AS posted_by_name
     FROM announcements
     INNER JOIN users ON announcements.posted_by = users.id
+    LEFT JOIN announcement_reads
+        ON announcement_reads.announcement_id = announcements.id
+        AND announcement_reads.user_id = ?
     WHERE announcements.target_role IN ('all', 'student')
+    AND announcements.teacher_deleted_at IS NULL
+    AND (
+        announcements.target_class_id IS NULL
+        OR EXISTS (
+            SELECT 1
+            FROM enrollments
+            INNER JOIN students ON enrollments.student_id = students.id
+            WHERE students.user_id = ?
+            AND enrollments.class_id = announcements.target_class_id
+            AND enrollments.status = 'Active'
+        )
+    )
+    AND (
+        announcement_reads.read_at IS NULL
+        OR announcement_reads.read_at >= DATE_SUB(NOW(), INTERVAL 2 HOUR)
+    )
     ORDER BY announcements.id DESC
     LIMIT 5
 ");
+mysqli_stmt_bind_param($announcement_stmt, "ii", $user_id, $user_id);
+mysqli_stmt_execute($announcement_stmt);
+$announcement_result = mysqli_stmt_get_result($announcement_stmt);
+$dashboard_announcements = [];
+while ($announcement = mysqli_fetch_assoc($announcement_result)) {
+    $dashboard_announcements[] = $announcement;
+}
+mysqli_stmt_close($announcement_stmt);
+
+// Latest class notes and assignments
+$materials_stmt = mysqli_prepare($conn, "
+    SELECT class_materials.id, class_materials.title, class_materials.description,
+        class_materials.category, class_materials.original_file_name,
+        class_materials.uploaded_at, classes.class_name
+    FROM class_materials
+    INNER JOIN classes ON class_materials.class_id = classes.id
+    WHERE EXISTS (
+        SELECT 1
+        FROM students
+        INNER JOIN enrollments ON enrollments.student_id = students.id
+        WHERE students.user_id = ?
+        AND enrollments.class_id = class_materials.class_id
+        AND enrollments.status = 'Active'
+    )
+    ORDER BY class_materials.uploaded_at DESC, class_materials.id DESC
+    LIMIT 5
+");
+mysqli_stmt_bind_param($materials_stmt, "i", $user_id);
+mysqli_stmt_execute($materials_stmt);
+$dashboard_materials = mysqli_stmt_get_result($materials_stmt);
+
+if (count($dashboard_announcements) > 0) {
+    $mark_announcement_read = mysqli_prepare($conn, "
+        INSERT IGNORE INTO announcement_reads (user_id, announcement_id)
+        VALUES (?, ?)
+    ");
+    foreach ($dashboard_announcements as $announcement) {
+        $announcement_id = (int) $announcement['id'];
+        mysqli_stmt_bind_param($mark_announcement_read, "ii", $user_id, $announcement_id);
+        mysqli_stmt_execute($mark_announcement_read);
+    }
+    mysqli_stmt_close($mark_announcement_read);
+}
 
 $page_title = "AcademyHub - Student Dashboard";
 $topbar_title = "Student Dashboard";
-$topbar_subtitle = "Track your attendance, fees, exam results, and notices";
+$topbar_subtitle = "Track your fees, exam results, and notices";
 $base_path = "../";
 $active_nav = "dashboard";
 
@@ -157,21 +189,6 @@ require_once "../includes/header.php";
 
         <!-- Dashboard Summary -->
         <div class="dashboard-cards">
-
-            <div class="dashboard-card">
-                <h3>Total Attendance</h3>
-                <p><?php echo $total_attendance; ?></p>
-            </div>
-
-            <div class="dashboard-card card-emerald">
-                <h3>Present</h3>
-                <p><?php echo $present_count; ?></p>
-            </div>
-
-            <div class="dashboard-card card-rose">
-                <h3>Absent</h3>
-                <p><?php echo $absent_count; ?></p>
-            </div>
 
             <div class="dashboard-card card-sky">
                 <h3>Total Results</h3>
@@ -214,7 +231,7 @@ require_once "../includes/header.php";
                             <?php while ($class = mysqli_fetch_assoc($my_classes)): ?>
                                 <tr>
                                     <td><?php echo htmlspecialchars($class['class_name']); ?></td>
-                                    <td>                                    <?php echo htmlspecialchars($class['section_name']); ?></td>
+                                    <td><?php echo htmlspecialchars($class['section_name']); ?></td>
                                     <td><?php echo htmlspecialchars($class['enrollment_date']); ?></td>
                                 </tr>
                             <?php endwhile; ?>
@@ -227,52 +244,6 @@ require_once "../includes/header.php";
                 </table>
             </div>
         </section>
-
-
-        <!-- Attendance Section -->
-        <section id="attendance" class="student-container">
-
-            <h2 class="form-title">My Recent Attendance</h2>
-
-            <div class="table-wrapper">
-
-                <table class="student-table">
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Status</th>
-                            <th>Remarks</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                    <?php if ($latest_attendance && mysqli_num_rows($latest_attendance) > 0): ?>
-
-                        <?php while ($row = mysqli_fetch_assoc($latest_attendance)): ?>
-                            <tr>
-                                <td><?php echo htmlspecialchars($row['attendance_date']); ?></td>
-                                <td><?php echo htmlspecialchars($row['status']); ?></td>
-                                <td><?php echo htmlspecialchars($row['remarks'] ?? ''); ?></td>
-                            </tr>
-                        <?php endwhile; ?>
-
-                    <?php else: ?>
-
-                        <tr>
-                            <td colspan="3">No attendance records found.</td>
-                        </tr>
-
-                    <?php endif; ?>
-
-                    </tbody>
-                </table>
-
-            </div>
-
-        </section>
-
-
         <!-- Fees Section -->
         <section id="fees" class="student-container">
 
@@ -374,9 +345,9 @@ require_once "../includes/header.php";
 
             <h2 class="form-title">Latest Announcements</h2>
 
-            <?php if (mysqli_num_rows($announcement_query) > 0): ?>
+            <?php if (count($dashboard_announcements) > 0): ?>
 
-                <?php while ($announcement = mysqli_fetch_assoc($announcement_query)): ?>
+                <?php foreach ($dashboard_announcements as $announcement): ?>
 
                     <div class="student-form">
 
@@ -397,7 +368,7 @@ require_once "../includes/header.php";
 
                     </div>
 
-                <?php endwhile; ?>
+                <?php endforeach; ?>
 
             <?php else: ?>
 
@@ -405,6 +376,41 @@ require_once "../includes/header.php";
 
             <?php endif; ?>
 
+        </section>
+
+        <section class="student-container">
+            <div class="page-actions">
+                <h2 class="form-title" style="margin: 0;">Latest Notes and Assignments</h2>
+                <a href="materials.php" class="back-button">View All Materials</a>
+            </div>
+            <div class="table-wrapper">
+                <table class="student-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Class</th>
+                            <th>File</th>
+                            <th>Download</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (mysqli_num_rows($dashboard_materials) > 0): ?>
+                            <?php while ($material = mysqli_fetch_assoc($dashboard_materials)): ?>
+                                <tr>
+                                    <td><?php echo htmlspecialchars($material['title']); ?></td>
+                                    <td><?php echo htmlspecialchars(ucfirst($material['category'])); ?></td>
+                                    <td><?php echo htmlspecialchars($material['class_name']); ?></td>
+                                    <td><?php echo htmlspecialchars($material['original_file_name']); ?></td>
+                                    <td><a href="../materials/download.php?id=<?php echo (int) $material['id']; ?>" class="add-button">Download</a></td>
+                                </tr>
+                            <?php endwhile; ?>
+                        <?php else: ?>
+                            <tr><td colspan="5">No notes or assignments are available for your active classes.</td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
         </section>
 
 <?php require_once "../includes/footer.php"; ?>

@@ -6,6 +6,10 @@ require_once "../config/auth.php";
 
 require_role('admin');
 
+$search = isset($_GET['search']) && is_string($_GET['search'])
+    ? trim($_GET['search'])
+    : '';
+$search_pattern = '%' . $search . '%';
 $message = "";
 $message_type = "success";
 
@@ -63,7 +67,7 @@ while ($section = mysqli_fetch_assoc($sections_result)) {
     $available_sections[] = $section;
 }
 
-$enrollments_query = mysqli_query($conn, "
+$enrollments_stmt = mysqli_prepare($conn, "
     SELECT
         enrollments.id,
         enrollments.section_id,
@@ -78,8 +82,12 @@ $enrollments_query = mysqli_query($conn, "
     INNER JOIN users ON students.user_id = users.id
     INNER JOIN classes ON enrollments.class_id = classes.id
     INNER JOIN sections ON enrollments.section_id = sections.id
+    WHERE (? = '' OR students.student_code LIKE ? OR users.name LIKE ?)
     ORDER BY enrollments.id DESC
 ");
+mysqli_stmt_bind_param($enrollments_stmt, 'sss', $search, $search_pattern, $search_pattern);
+mysqli_stmt_execute($enrollments_stmt);
+$enrollments_query = mysqli_stmt_get_result($enrollments_stmt);
 
 $page_title = "AcademyHub - Enrollments";
 $topbar_title = "Class Enrollments";
@@ -106,6 +114,21 @@ require_once "../includes/header.php";
         <?php elseif (($_GET['deleted'] ?? '') === '1'): ?>
             <div class="delete-success-message">Enrollment removed successfully.</div>
         <?php endif; ?>
+
+        <form method="GET" class="list-search-form" role="search">
+            <label for="enrollment-student-search">Search students</label>
+            <input
+                type="search"
+                id="enrollment-student-search"
+                name="search"
+                value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>"
+                placeholder="Student name or code"
+            >
+            <button type="submit" class="add-button">Search</button>
+            <?php if ($search !== ''): ?>
+                <a href="view.php" class="back-button">Clear</a>
+            <?php endif; ?>
+        </form>
 
         <div class="table-wrapper">
             <table class="student-table">

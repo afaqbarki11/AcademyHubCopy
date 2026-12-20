@@ -25,6 +25,7 @@ $teacher_id = (int) ($teacher['id'] ?? 0);
 $class_query = mysqli_prepare($conn, "
     SELECT
         sections.id AS section_id,
+        classes.id AS class_id,
         classes.class_name,
         sections.section_name,
         COUNT(DISTINCT CASE
@@ -34,7 +35,7 @@ $class_query = mysqli_prepare($conn, "
     INNER JOIN classes ON sections.class_id = classes.id
     LEFT JOIN enrollments ON enrollments.section_id = sections.id
     WHERE sections.teacher_id = ?
-    GROUP BY sections.id, classes.class_name, sections.section_name
+    GROUP BY sections.id, classes.id, classes.class_name, sections.section_name
     ORDER BY classes.class_name ASC, sections.section_name ASC
 ");
 mysqli_stmt_bind_param($class_query, "i", $teacher_id);
@@ -64,6 +65,8 @@ require_once "../includes/header.php";
                             <th>Section</th>
                             <th>Active Students</th>
                             <th>Students</th>
+                            <th>Materials</th>
+                            <th>Announcement</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -78,11 +81,17 @@ require_once "../includes/header.php";
                                     <td>
                                         <a href="students.php?section_id=<?php echo (int) $class['section_id']; ?>" class="edit-button">View Students</a>
                                     </td>
+                                    <td>
+                                        <a href="materials.php?class_id=<?php echo (int) $class['class_id']; ?>#upload-material" class="edit-button">Add Material</a>
+                                    </td>
+                                    <td>
+                                        <a href="announcements.php?class_id=<?php echo (int) $class['class_id']; ?>#add-student-announcement" class="add-button">Announce</a>
+                                    </td>
                                 </tr>
                             <?php endwhile; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="5">No classes assigned yet.</td>
+                                <td colspan="7">No classes assigned yet.</td>
                             </tr>
                         <?php endif; ?>
                     </tbody>

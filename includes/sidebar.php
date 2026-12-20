@@ -30,7 +30,6 @@ if ($role === 'admin' && isset($conn) && $conn instanceof mysqli && function_exi
     $is_head_admin = ($role === 'admin' && !empty($_SESSION['is_head_admin']));
 }
 
-$attendance_open = in_array($active_nav, ['attendance_mark', 'attendance_view', 'attendance_report'], true);
 $fees_open = in_array($active_nav, ['fees_view', 'fees_add', 'fees_report'], true);
 $exams_open = in_array($active_nav, ['exams_add', 'exams_view', 'results_add', 'results_view'], true);
 ?>
@@ -67,18 +66,6 @@ $exams_open = in_array($active_nav, ['exams_add', 'exams_view', 'results_add', '
             <a href="<?php echo $base_path; ?>admin/timetable.php" class="<?php echo $active_nav === 'timetable' ? 'active' : ''; ?>"><?php echo sidebar_icon('calendar'); ?>Timetable</a>
             <a href="<?php echo $base_path; ?>classes/view.php" class="<?php echo $active_nav === 'classes' ? 'active' : ''; ?>"><?php echo sidebar_icon('book'); ?>Classes</a>
             <a href="<?php echo $base_path; ?>enrollments/view.php" class="<?php echo $active_nav === 'enrollments' ? 'active' : ''; ?>"><?php echo sidebar_icon('clipboard'); ?>Enrollments</a>
-
-            <div class="dropdown <?php echo $attendance_open ? 'active' : ''; ?>">
-                <a href="javascript:void(0)" class="dropdown-button" onclick="toggleDropdown(this)">
-                    <span class="nav-label"><?php echo sidebar_icon('calendar'); ?>Attendance</span>
-                    <span class="dropdown-arrow">⌄</span>
-                </a>
-                <div class="dropdown-content">
-                    <a href="<?php echo $base_path; ?>attendance/mark.php" class="<?php echo $active_nav === 'attendance_mark' ? 'active' : ''; ?>"><?php echo sidebar_icon('calendar'); ?>Mark Attendance</a>
-                    <a href="<?php echo $base_path; ?>attendance/view.php" class="<?php echo $active_nav === 'attendance_view' ? 'active' : ''; ?>"><?php echo sidebar_icon('clipboard'); ?>Attendance Records</a>
-                    <a href="<?php echo $base_path; ?>attendance/report.php" class="<?php echo $active_nav === 'attendance_report' ? 'active' : ''; ?>"><?php echo sidebar_icon('results'); ?>Attendance Report</a>
-                </div>
-            </div>
 
             <div class="dropdown <?php echo $fees_open ? 'active' : ''; ?>">
                 <a href="javascript:void(0)" class="dropdown-button" onclick="toggleDropdown(this)">
@@ -120,9 +107,9 @@ $exams_open = in_array($active_nav, ['exams_add', 'exams_view', 'results_add', '
             <span class="sidebar-section-label">Teacher Portal</span>
             <a href="<?php echo $base_path; ?>teacher/dashboard.php" class="<?php echo $active_nav === 'dashboard' ? 'active' : ''; ?>"><?php echo sidebar_icon('dashboard'); ?>Dashboard</a>
             <a href="<?php echo $base_path; ?>teacher/classes.php" class="<?php echo $active_nav === 'classes' ? 'active' : ''; ?>"><?php echo sidebar_icon('book'); ?>My Classes</a>
+            <a href="<?php echo $base_path; ?>teacher/materials.php" class="<?php echo $active_nav === 'materials' ? 'active' : ''; ?>"><?php echo sidebar_icon('clipboard'); ?>Class Materials</a>
             <a href="<?php echo $base_path; ?>timetable/view.php" class="<?php echo $active_nav === 'timetable' ? 'active' : ''; ?>"><?php echo sidebar_icon('calendar'); ?>My Timetable</a>
             <a href="<?php echo $base_path; ?>teacher/students.php" class="<?php echo $active_nav === 'students' ? 'active' : ''; ?>"><?php echo sidebar_icon('users'); ?>My Students</a>
-            <a href="<?php echo $base_path; ?>teacher/attendance.php" class="<?php echo $active_nav === 'attendance' ? 'active' : ''; ?>"><?php echo sidebar_icon('calendar'); ?>Attendance</a>
             <a href="<?php echo $base_path; ?>teacher/exams.php" class="<?php echo $active_nav === 'exams' ? 'active' : ''; ?>"><?php echo sidebar_icon('exam'); ?>Exams & Results</a>
             <a href="<?php echo $base_path; ?>teacher/announcements.php" class="<?php echo $active_nav === 'announcements' ? 'active' : ''; ?>"><?php echo sidebar_icon('announcement'); ?>Announcements</a>
             <span class="sidebar-section-label">Account</span>
@@ -131,9 +118,8 @@ $exams_open = in_array($active_nav, ['exams_add', 'exams_view', 'results_add', '
         <?php elseif ($role === 'student'): ?>
             <span class="sidebar-section-label">Student Portal</span>
             <a href="<?php echo $base_path; ?>student/dashboard.php" class="<?php echo $active_nav === 'dashboard' ? 'active' : ''; ?>"><?php echo sidebar_icon('dashboard'); ?>Dashboard</a>
-            <a href="<?php echo $base_path; ?>student/classes.php" class="<?php echo $active_nav === 'classes' ? 'active' : ''; ?>"><?php echo sidebar_icon('book'); ?>My Classes</a>
+            <a href="<?php echo $base_path; ?>student/materials.php" class="<?php echo $active_nav === 'materials' ? 'active' : ''; ?>"><?php echo sidebar_icon('clipboard'); ?>Class Materials</a>
             <a href="<?php echo $base_path; ?>timetable/view.php" class="<?php echo $active_nav === 'timetable' ? 'active' : ''; ?>"><?php echo sidebar_icon('calendar'); ?>My Timetable</a>
-            <a href="<?php echo $base_path; ?>student/attendance.php" class="<?php echo $active_nav === 'attendance' ? 'active' : ''; ?>"><?php echo sidebar_icon('calendar'); ?>My Attendance</a>
             <a href="<?php echo $base_path; ?>student/fees.php" class="<?php echo $active_nav === 'fees' ? 'active' : ''; ?>"><?php echo sidebar_icon('fees'); ?>My Fees</a>
             <a href="<?php echo $base_path; ?>student/results.php" class="<?php echo $active_nav === 'results' ? 'active' : ''; ?>"><?php echo sidebar_icon('results'); ?>My Exam Results</a>
             <a href="<?php echo $base_path; ?>student/announcements.php" class="<?php echo $active_nav === 'announcements' ? 'active' : ''; ?>"><?php echo sidebar_icon('announcement'); ?>Announcements</a>
