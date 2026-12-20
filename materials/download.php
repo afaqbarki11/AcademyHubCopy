@@ -20,7 +20,7 @@ if (!$material_id || $material_id < 1) {
 $user_id = (int) $_SESSION['user_id'];
 if ($_SESSION['role'] === 'student') {
     $material_query = mysqli_prepare($conn, "
-        SELECT class_materials.class_id, class_materials.original_file_name,
+        SELECT class_materials.class_id, class_materials.category, class_materials.original_file_name,
             class_materials.stored_file_name, class_materials.file_size
         FROM class_materials
         WHERE class_materials.id = ?
@@ -35,7 +35,7 @@ if ($_SESSION['role'] === 'student') {
     ");
 } else {
     $material_query = mysqli_prepare($conn, "
-        SELECT class_materials.class_id, class_materials.original_file_name,
+        SELECT class_materials.class_id, class_materials.category, class_materials.original_file_name,
             class_materials.stored_file_name, class_materials.file_size
         FROM class_materials
         INNER JOIN teachers ON teachers.id = class_materials.teacher_id
@@ -51,6 +51,18 @@ mysqli_stmt_close($material_query);
 if (!$material || !class_materials_stored_name_is_valid($material['stored_file_name'])) {
     http_response_code(404);
     exit('Material not found.');
+}
+
+if ($_SESSION['role'] === 'student' && $material['category'] === 'assignment') {
+    $read_stmt = mysqli_prepare($conn, "
+        INSERT INTO class_material_reads (user_id, material_id)
+        VALUES (?, ?)
+        ON DUPLICATE KEY UPDATE
+            read_at = COALESCE(class_material_reads.read_at, CURRENT_TIMESTAMP)
+    ");
+    mysqli_stmt_bind_param($read_stmt, "ii", $user_id, $material_id);
+    mysqli_stmt_execute($read_stmt);
+    mysqli_stmt_close($read_stmt);
 }
 
 $file_path = class_materials_storage_directory() . DIRECTORY_SEPARATOR . $material['stored_file_name'];

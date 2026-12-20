@@ -70,7 +70,7 @@ require_once "../includes/header.php";
     <div class="table-wrapper">
         <table class="student-table">
             <thead>
-                <tr id="material-<?php echo (int) $material['id']; ?>">
+                <tr>
                     <th>Title</th>
                     <th>Type</th>
                     <th>Class</th>
@@ -83,7 +83,7 @@ require_once "../includes/header.php";
             <tbody>
                 <?php if (mysqli_num_rows($materials) > 0): ?>
                     <?php while ($material = mysqli_fetch_assoc($materials)): ?>
-                        <tr>
+                        <tr id="material-<?php echo (int) $material['id']; ?>">
                             <td>
                                 <strong><?php echo htmlspecialchars($material['title']); ?></strong>
                                 <?php if ($material['description'] !== null && $material['description'] !== ''): ?>

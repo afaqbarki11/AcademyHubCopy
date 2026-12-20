@@ -94,7 +94,7 @@ if ($request_method === 'POST' && isset($_POST['upload_material'])) {
             $mime_type = (new finfo(FILEINFO_MIME_TYPE))->file($upload['tmp_name']);
 
             if ($file_size === false || $file_size < 1 || $file_size > $max_file_size) {
-                $error_message = "Choose a file smaller than 20 MB.";
+                $error_message = "Choose a file up to 20 MB.";
             } elseif (!in_array($extension, class_materials_allowed_extensions(), true)
                 || !is_string($mime_type)
                 || !class_materials_mime_is_allowed($extension, $mime_type)) {

@@ -215,7 +215,6 @@ require_once "../includes/header.php";
         <section class="student-container">
             <div class="page-actions">
                 <h2 class="form-title" style="margin: 0;">My Enrolled Classes</h2>
-                <a href="classes.php" class="back-button">View All Classes</a>
             </div>
             <div class="table-wrapper">
                 <table class="student-table">

@@ -124,7 +124,7 @@ if (in_array($notification_role, ['student', 'teacher'], true) && isset($conn) &
                 $assignment_message .= ' — ' . $assignment['description'];
             }
             $notifications[] = [
-                'title' => $assignment['title'],
+                'title' => 'New assignment: ' . $assignment['title'],
                 'message' => $assignment_message,
                 'created_at' => $assignment['uploaded_at'],
                 'notification_read_at' => null,
