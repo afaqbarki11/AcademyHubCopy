@@ -190,14 +190,25 @@ require_once "../includes/header.php";
                             <tr>
                                 <td>
                                     <form id="update-section-<?php echo (int) $section['id']; ?>" method="POST">
-                                    <?php echo csrf_input(); ?>
-                                    <input type="hidden" name="class_id" value="<?php echo (int) $class_id; ?>">
-                                    <input type="hidden" name="section_id" value="<?php echo (int) $section['id']; ?>">
-                                        <input type="text" name="section_name" value="<?php echo htmlspecialchars($section['section_name']); ?>" required>
+                                        <?php echo csrf_input(); ?>
+                                        <input type="hidden" name="class_id" value="<?php echo (int) $class_id; ?>">
+                                        <input type="hidden" name="section_id" value="<?php echo (int) $section['id']; ?>">
+                                        <input
+                                            type="text"
+                                            name="section_name"
+                                            class="section-edit-control"
+                                            aria-label="Section name"
+                                            value="<?php echo htmlspecialchars($section['section_name']); ?>"
+                                            required
+                                        >
                                     </form>
                                 </td>
                                 <td>
-                                    <select name="teacher_id" form="update-section-<?php echo (int) $section['id']; ?>">
+                                    <select
+                                        name="teacher_id"
+                                        aria-label="Teacher"
+                                        form="update-section-<?php echo (int) $section['id']; ?>"
+                                    >
                                         <option value="">Unassigned</option>
                                         <?php mysqli_data_seek($teachers_query, 0); ?>
                                         <?php while ($teacher = mysqli_fetch_assoc($teachers_query)): ?>

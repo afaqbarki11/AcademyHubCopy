@@ -63,6 +63,7 @@ $exams_open = in_array($active_nav, ['exams_add', 'exams_view', 'results_add', '
             <span class="sidebar-section-label">Academics</span>
             <a href="<?php echo $base_path; ?>students/view.php" class="<?php echo $active_nav === 'students' ? 'active' : ''; ?>"><?php echo sidebar_icon('student'); ?>Students</a>
             <a href="<?php echo $base_path; ?>teachers/view.php" class="<?php echo $active_nav === 'teachers' ? 'active' : ''; ?>"><?php echo sidebar_icon('users'); ?>Teachers</a>
+            <a href="<?php echo $base_path; ?>admin/assign_teacher.php" class="<?php echo $active_nav === 'section_teachers' ? 'active' : ''; ?>"><?php echo sidebar_icon('users'); ?>Assign Teachers</a>
             <a href="<?php echo $base_path; ?>admin/timetable.php" class="<?php echo $active_nav === 'timetable' ? 'active' : ''; ?>"><?php echo sidebar_icon('calendar'); ?>Timetable</a>
             <a href="<?php echo $base_path; ?>classes/view.php" class="<?php echo $active_nav === 'classes' ? 'active' : ''; ?>"><?php echo sidebar_icon('book'); ?>Classes</a>
             <a href="<?php echo $base_path; ?>enrollments/view.php" class="<?php echo $active_nav === 'enrollments' ? 'active' : ''; ?>"><?php echo sidebar_icon('clipboard'); ?>Enrollments</a>

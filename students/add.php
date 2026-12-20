@@ -4,18 +4,37 @@ session_start();
 require_once "../config/db_connect.php";
 require_once "../config/auth.php";
 
-require_role('admin');
+require_role('admin', 'teacher');
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 $success = false;
 $error = "";
+$teacher_id = null;
+if ($_SESSION['role'] === 'teacher') {
+    $teacher_query = mysqli_prepare($conn, "SELECT id FROM teachers WHERE user_id = ?");
+    $user_id = (int) $_SESSION['user_id'];
+    mysqli_stmt_bind_param($teacher_query, "i", $user_id);
+    mysqli_stmt_execute($teacher_query);
+    $teacher = mysqli_fetch_assoc(mysqli_stmt_get_result($teacher_query));
+    mysqli_stmt_close($teacher_query);
+    $teacher_id = (int) ($teacher['id'] ?? 0);
+}
 
-$sections_query = mysqli_query($conn, "
+$sections_sql = "
     SELECT sections.id, sections.section_name, classes.class_name
     FROM sections
     INNER JOIN classes ON sections.class_id = classes.id
-    ORDER BY classes.class_name ASC, sections.section_name ASC
-");
+";
+if ($teacher_id !== null) {
+    $sections_sql .= " WHERE sections.teacher_id = ?";
+}
+$sections_sql .= " ORDER BY classes.class_name ASC, sections.section_name ASC";
+$sections_query = mysqli_prepare($conn, $sections_sql);
+if ($teacher_id !== null) {
+    mysqli_stmt_bind_param($sections_query, "i", $teacher_id);
+}
+mysqli_stmt_execute($sections_query);
+$sections = mysqli_stmt_get_result($sections_query);
 
 if (isset($_POST['add_student'])) {
     $name = trim($_POST['name'] ?? '');
@@ -29,9 +48,18 @@ if (isset($_POST['add_student'])) {
     $admission_date = $_POST['admission_date'] ?? '';
     $section_id = filter_input(INPUT_POST, 'section_id', FILTER_VALIDATE_INT);
     $class_id = 0;
+    $section = null;
     if ($section_id && $section_id > 0) {
-        $section_query = mysqli_prepare($conn, "SELECT class_id FROM sections WHERE id = ?");
-        mysqli_stmt_bind_param($section_query, "i", $section_id);
+        $section_sql = "SELECT class_id FROM sections WHERE id = ?";
+        if ($teacher_id !== null) {
+            $section_sql .= " AND teacher_id = ?";
+        }
+        $section_query = mysqli_prepare($conn, $section_sql);
+        if ($teacher_id !== null) {
+            mysqli_stmt_bind_param($section_query, "ii", $section_id, $teacher_id);
+        } else {
+            mysqli_stmt_bind_param($section_query, "i", $section_id);
+        }
         mysqli_stmt_execute($section_query);
         $section = mysqli_fetch_assoc(mysqli_stmt_get_result($section_query));
         mysqli_stmt_close($section_query);
@@ -158,10 +186,10 @@ require_once "../includes/header.php";
             <label>Admission Date:</label>
             <input type="date" name="admission_date" required>
 
-            <label for="section_id">Assigned Class and Section:</label>
+            <label for="section_id">Section:</label>
             <select id="section_id" name="section_id" required>
-                <option value="">Select Class and Section</option>
-                <?php while ($section = mysqli_fetch_assoc($sections_query)): ?>
+                <option value="">Select Section</option>
+                <?php while ($section = mysqli_fetch_assoc($sections)): ?>
                     <option value="<?php echo (int) $section['id']; ?>" <?php echo (($_POST['section_id'] ?? '') == $section['id']) ? 'selected' : ''; ?>>
                         <?php echo htmlspecialchars($section['class_name'] . ' - ' . $section['section_name']); ?>
                     </option>
@@ -169,11 +197,11 @@ require_once "../includes/header.php";
             </select>
 
             <div class="form-actions">
-                <button type="submit" name="add_student" <?php echo mysqli_num_rows($sections_query) === 0 ? 'disabled' : ''; ?>>Add Student</button>
-                <a href="view.php" class="back-button">Back to Students</a>
+                <button type="submit" name="add_student" <?php echo mysqli_num_rows($sections) === 0 ? 'disabled' : ''; ?>>Add Student</button>
+                <a href="<?php echo $_SESSION['role'] === 'teacher' ? '../teacher/students.php' : 'view.php'; ?>" class="back-button">Back to Students</a>
             </div>
-            <?php if (mysqli_num_rows($sections_query) === 0): ?>
-                <div class="error-message">Create a class and section before adding a student.</div>
+            <?php if (mysqli_num_rows($sections) === 0): ?>
+                <div class="error-message"><?php echo $_SESSION['role'] === 'teacher' ? 'You need an assigned section before adding a student.' : 'Create a class and section before adding a student.'; ?></div>
             <?php endif; ?>
         </form>
     </div>

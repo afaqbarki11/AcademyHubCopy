@@ -49,7 +49,7 @@ $students = mysqli_stmt_get_result($students_query);
 $class_label = $class['class_name'];
 $page_title = "AcademyHub - Class Students";
 $topbar_title = "Class Students";
-$topbar_subtitle = "Students enrolled in " . $class_label;
+$topbar_subtitle = "Students enrolled in class " . $class_label;
 $base_path = "../";
 $active_nav = "classes";
 
@@ -58,7 +58,7 @@ require_once "../includes/header.php";
 
     <div class="student-container">
         <div class="page-actions">
-            <h2 style="margin: 0;"><?php echo htmlspecialchars($class_label); ?> Students</h2>
+            <h2 style="margin: 0;">Class: <?php echo htmlspecialchars($class_label); ?> Students</h2>
             <a href="view.php" class="back-button">Back to Classes</a>
         </div>
 

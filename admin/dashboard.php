@@ -132,6 +132,10 @@ require_once "../includes/header.php";
                 <strong>+ Add Student</strong>
                 <span>Create a student profile &amp; login</span>
             </a>
+            <a href="assign_teacher.php" class="quick-action-tile">
+                <strong>Assign Teacher to Section</strong>
+                <span>Manage section teacher assignments</span>
+            </a>
             <a href="../teachers/add.php" class="quick-action-tile">
                 <strong>+ Add Teacher</strong>
                 <span>Onboard faculty &amp; assign ID</span>

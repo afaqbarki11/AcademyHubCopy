@@ -13,7 +13,6 @@ $class_query = mysqli_query($conn, "
         classes.description,
         classes.start_date,
         classes.end_date,
-        (SELECT COUNT(*) FROM sections WHERE sections.class_id = classes.id) AS section_count,
         COALESCE((
             SELECT GROUP_CONCAT(sections.section_name ORDER BY sections.section_name SEPARATOR ', ')
             FROM sections
@@ -49,49 +48,41 @@ require_once "../includes/header.php";
             <div class="delete-success-message">Class deleted successfully.</div>
         <?php endif; ?>
 
-        <div class="table-wrapper">
-            <table class="student-table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Class Name</th>
-                        <th>Sections</th>
-                        <th>Section Count</th>
-                        <th>Description</th>
-                        <th>Start Date</th>
-                        <th>End Date</th>
-                        <th>Active Students</th>
-                        <th>Roster</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if ($class_query && mysqli_num_rows($class_query) > 0): ?>
-                        <?php while ($class = mysqli_fetch_assoc($class_query)): ?>
-                            <tr>
-                                <td><?php echo (int) $class['id']; ?></td>
-                                <td><?php echo htmlspecialchars($class['class_name']); ?></td>
-                                <td><?php echo htmlspecialchars($class['section_names']); ?></td>
-                                <td><?php echo (int) $class['section_count']; ?></td>
-                                <td><?php echo htmlspecialchars($class['description'] ?? ''); ?></td>
-                                <td><?php echo htmlspecialchars($class['start_date'] ?? ''); ?></td>
-                                <td><?php echo htmlspecialchars($class['end_date'] ?? ''); ?></td>
-                                <td><?php echo (int) $class['active_student_count']; ?></td>
-                                <td><a href="students.php?class_id=<?php echo (int) $class['id']; ?>" class="edit-button">View Students</a></td>
-                                <td>
-                                    <a href="sections.php?class_id=<?php echo (int) $class['id']; ?>" class="edit-button">Manage Sections</a>
-                                    <a href="edit.php?id=<?php echo (int) $class['id']; ?>" class="edit-button">Edit</a>
-                                    <a href="delete.php?id=<?php echo (int) $class['id']; ?>" class="delete-button">Delete</a>
-                                </td>
-                            </tr>
-                        <?php endwhile; ?>
-                    <?php else: ?>
-                        <tr>
-                            <td colspan="10">No classes found.</td>
-                        </tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
+        <div class="dashboard-cards class-cards">
+            <?php if ($class_query && mysqli_num_rows($class_query) > 0): ?>
+                <?php while ($class = mysqli_fetch_assoc($class_query)): ?>
+                    <article class="dashboard-card class-card">
+                        <div>
+                            <h3>Class: <?php echo htmlspecialchars($class['class_name']); ?></h3>
+                        </div>
+
+                        <div class="class-card-details">
+                            <div>
+                                <strong>Section Name: </strong>
+                                <span><?php echo htmlspecialchars($class['section_names']); ?></span>
+                            </div>
+                            <div class="class-card-stats">
+                                <div><strong>Class ID:</strong> <?php echo (int) $class['id']; ?></div>
+                                <div><strong>Active Students:</strong> <?php echo (int) $class['active_student_count']; ?></div>
+                                <div><strong>Dates:</strong> <?php echo htmlspecialchars(($class['start_date'] ?? '') ?: 'Not set'); ?> - <?php echo htmlspecialchars(($class['end_date'] ?? '') ?: 'Not set'); ?></div>
+                            </div>
+                            <div>
+                                <strong>Description</strong>
+                                <span><?php echo htmlspecialchars(($class['description'] ?? '') ?: 'No description'); ?></span>
+                            </div>
+                        </div>
+
+                        <div class="class-card-actions">
+                            <a href="students.php?class_id=<?php echo (int) $class['id']; ?>" class="edit-button">View Students</a>
+                            <a href="sections.php?class_id=<?php echo (int) $class['id']; ?>" class="edit-button">Manage Sections</a>
+                            <a href="edit.php?id=<?php echo (int) $class['id']; ?>" class="edit-button">Edit</a>
+                            <a href="delete.php?id=<?php echo (int) $class['id']; ?>" class="delete-button">Delete</a>
+                        </div>
+                    </article>
+                <?php endwhile; ?>
+            <?php else: ?>
+                <p>No classes found.</p>
+            <?php endif; ?>
         </div>
     </div>
 
